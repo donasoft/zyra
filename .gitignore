@@ -1,0 +1,22 @@
+# Xcode
+Zyra.xcodeproj/xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Python / templates
+scripts/data/cache/
+.venv-img/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Logs
+/tmp/zyra_templates.log
+
+# Nested clone (scripts populate separately)
+scripts/data/hanzi-writer-data/
+
+# Cursor IDE
+.cursor/

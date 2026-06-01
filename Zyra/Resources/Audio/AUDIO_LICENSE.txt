@@ -1,0 +1,14 @@
+Audio assets license summary
+============================
+
+SFX (sfx_*.m4a)
+  Source: Kenney "RPG Audio" pack (CC0 1.0)
+  https://kenney.nl/assets/rpg-audio
+  https://opengameart.org/content/50-rpg-sound-effects
+
+BGM (bgm_battle.mp3)
+  Source: "JRPG Epic Rock Battle Theme #1" loop (CC0)
+  https://opengameart.org/content/jrpg-epic-rock-battle-theme-1
+
+All files may be used in personal and commercial projects without attribution
+(CC0). Optional credit: Kenney.nl / OpenGameArt contributors.

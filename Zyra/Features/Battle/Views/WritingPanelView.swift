@@ -1,0 +1,186 @@
+import SwiftUI
+
+/// 写字面板底图（置于 GameCanvas 之下，不遮挡角色/能量环）
+struct WritingPanelBackgroundView: View {
+    let screenSize: CGSize
+
+    private var panelSize: CGSize {
+        BattleCanvasLayout.writingPanelSize(forScreenWidth: screenSize.width)
+    }
+
+    private var panelCenter: CGPoint {
+        BattleCanvasLayout.writingPanelCenter(
+            screenWidth: screenSize.width,
+            screenHeight: screenSize.height
+        )
+    }
+
+    var body: some View {
+        Image("battle_bg_writing_panel")
+            .resizable()
+            .scaledToFill()
+            .frame(width: panelSize.width, height: panelSize.height)
+            .clipped()
+            .position(panelCenter)
+            .allowsHitTesting(false)
+    }
+}
+
+/// 示范字、书写区、提交按钮（置于 GameCanvas 之上）
+struct WritingPanelControlsView: View {
+    @ObservedObject var viewModel: BattleViewModel
+    let screenSize: CGSize
+
+    private var canvasDrawingSize: CGSize {
+        let parchment = BattleCanvasLayout.writingParchmentSize(forScreenWidth: screenSize.width)
+        return CGSize(
+            width: parchment.width * 0.92,
+            height: parchment.height * 0.72
+        )
+    }
+
+    private var ghostCharFrame: CGRect {
+        BattleCanvasLayout.writingGhostCharFrame(
+            screenWidth: screenSize.width,
+            screenHeight: screenSize.height
+        )
+    }
+
+    private var tianZiGridSide: CGFloat {
+        BattleCanvasLayout.writingLeftColumnWidth(forScreenWidth: screenSize.width) * 0.70
+    }
+
+    private var tianZiGridCenter: CGPoint {
+        CGPoint(
+            x: ghostCharFrame.midX + ghostCharFrame.width * 0.03 - 10 + 5,
+            y: ghostCharFrame.maxY - tianZiGridSide * 0.5 - ghostCharFrame.height * 0.04 + 20
+        )
+    }
+
+    private var ghostFontSize: CGFloat {
+        tianZiGridSide * 0.62
+    }
+
+    var body: some View {
+        ZStack {
+            ghostReferenceCell
+                .position(x: tianZiGridCenter.x, y: tianZiGridCenter.y)
+
+            PencilCanvasView(
+                drawing: $viewModel.canvasDrawing,
+                canvasSize: canvasDrawingSize,
+                onDrawingChanged: {
+                    viewModel.showSubmitHint = true
+                    AudioManager.shared.ensurePlaybackActive()
+                }
+            )
+            .frame(width: canvasDrawingSize.width, height: canvasDrawingSize.height)
+            .position(parchmentCenter)
+
+            submitButton
+                .position(submitButtonCenter)
+                .zIndex(10)
+        }
+        .frame(width: screenSize.width, height: screenSize.height)
+        .onAppear { viewModel.updateCanvasSize(canvasDrawingSize) }
+        .onChange(of: viewModel.currentCharacter) { _ in
+            viewModel.updateCanvasSize(canvasDrawingSize)
+        }
+        .disabled(viewModel.inputLocked)
+    }
+
+    private var ghostReferenceCell: some View {
+        ZStack {
+            TianZiGridView(side: tianZiGridSide, lineWidth: max(1.5, tianZiGridSide * 0.012))
+
+            Text(viewModel.currentCharacter)
+                .font(Font(ZyraFontLoader.writingGhostUIFont(size: ghostFontSize)))
+                .foregroundColor(.white.opacity(0.62))
+                .shadow(color: .black.opacity(0.55), radius: 3, y: 1)
+                .frame(width: tianZiGridSide, height: tianZiGridSide)
+                .multilineTextAlignment(.center)
+        }
+        .frame(width: tianZiGridSide, height: tianZiGridSide)
+        .allowsHitTesting(false)
+    }
+
+    private var parchmentCenter: CGPoint {
+        BattleCanvasLayout.writingParchmentCenter(
+            screenWidth: screenSize.width,
+            screenHeight: screenSize.height
+        )
+    }
+
+    private var submitButtonCenter: CGPoint {
+        CGPoint(
+            x: screenSize.width / 2,
+            y: BattleCanvasLayout.writingPanelVisibleTopY(
+                screenWidth: screenSize.width,
+                screenHeight: screenSize.height
+            ) + BattleCanvasLayout.writingSubmitButtonTopInset
+                - BattleCanvasLayout.writingSubmitButtonHeight
+                + BattleCanvasLayout.writingSubmitButtonDownOffset
+        )
+    }
+
+    private var submitButton: some View {
+        Button(action: {
+            AudioManager.shared.ensurePlaybackActive()
+            viewModel.submitWriting()
+        }) {
+            ZStack {
+                Image("fx_fire_button_frame")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(
+                        width: 136,
+                        height: BattleCanvasLayout.writingSubmitButtonHeight
+                    )
+                    .shadow(color: .orange.opacity(0.55), radius: 8, y: 3)
+
+                Text("提 交")
+                    .font(.system(size: 20, weight: .black))
+                    .foregroundColor(.white)
+                    .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
+                    .offset(y: -1)
+            }
+        }
+        .disabled(viewModel.inputLocked)
+        .opacity(viewModel.inputLocked ? 0.55 : 1)
+        .scaleEffect(viewModel.inputLocked ? 0.96 : 1)
+        .animation(.easeOut(duration: 0.15), value: viewModel.inputLocked)
+    }
+}
+
+/// 左侧示范字下方虚线田字格参照
+private struct TianZiGridView: View {
+    let side: CGFloat
+    var lineColor: Color = .white.opacity(0.38)
+    var lineWidth: CGFloat = 1.5
+    private var dash: [CGFloat] {
+        let segment = max(6, side * 0.028)
+        return [segment, segment * 0.75]
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let rect = CGRect(origin: .zero, size: size)
+            var stroke = StrokeStyle(lineWidth: lineWidth, dash: dash)
+            stroke.lineCap = .round
+
+            context.stroke(Path(rect), with: .color(lineColor), style: stroke)
+
+            var crossH = Path()
+            crossH.move(to: CGPoint(x: 0, y: size.height / 2))
+            crossH.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+            context.stroke(crossH, with: .color(lineColor), style: stroke)
+
+            var crossV = Path()
+            crossV.move(to: CGPoint(x: size.width / 2, y: 0))
+            crossV.addLine(to: CGPoint(x: size.width / 2, y: size.height))
+            context.stroke(crossV, with: .color(lineColor), style: stroke)
+        }
+        .frame(width: side, height: side)
+        .allowsHitTesting(false)
+    }
+}

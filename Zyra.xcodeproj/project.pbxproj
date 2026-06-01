@@ -1,0 +1,735 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0ABA684B6FF944C995E9CCD9 /* JudgeEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C538A13DE349A9B37B72CA /* JudgeEngineTests.swift */; };
+		0CB4561D245848A1A080E90B /* sfx_hit.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D2756F672B564F86B575173E /* sfx_hit.m4a */; };
+		0E6C3973C76849F9833DE3C8 /* JudgeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F49FDD9BA3C4F6BBA7CD415 /* JudgeEngine.swift */; };
+		1B49E2F61A204618BA54FC4C /* BattlePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28DE4D25D674A10B77A21EE /* BattlePhase.swift */; };
+		205DE674B0B54CC1A68702F7 /* CharacterSet.json in Resources */ = {isa = PBXBuildFile; fileRef = 681388DC27C84570B7601BBA /* CharacterSet.json */; };
+		284F45A3364D4303B585AECD /* Grade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50DFA450740F47F68EF4258C /* Grade.swift */; };
+		2FF840584F774DD7A136DFC5 /* BattleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A677012B233549DA8A1EF03E /* BattleViewModel.swift */; };
+		3C1CF9FBBDB948E1B5967D13 /* sfx_miss.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8D1BCD9EB5F543B58FBE8779 /* sfx_miss.m4a */; };
+		A1B2C3D4E5F678901234567 /* beep-warning.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6789012345678 /* beep-warning.mp3 */; };
+		3EBACB8BD7704311B4DE23CE /* BossEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6868C0370864AF4A48435A2 /* BossEngine.swift */; };
+		46B23A7A3824455C8BF082F3 /* PlayerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224B441B83264A42975363D0 /* PlayerState.swift */; };
+		4A6F3B1525D04EC8AA66C5BB /* PencilCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36009139F027415C871620A0 /* PencilCanvasView.swift */; };
+		51465C4DD3144664BE1EBB20 /* BattleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B03276C6C6642CC823C3757 /* BattleEngine.swift */; };
+		5303C83A840C4298B90C2EE4 /* EffectPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86117CD00C14672940A250C /* EffectPlayer.swift */; };
+		5355F92FFBE44E328FCBF27D /* CharacterTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DBF642F2AE49F986FD91D0 /* CharacterTemplate.swift */; };
+		5A3A80EADA074F85B1E0B378 /* ComboEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A3D794FAE246C8BF14B126 /* ComboEngine.swift */; };
+		5C1D8E7F2A904B6E81374920 /* ZyraTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2E9F803B154C7F92485031 /* ZyraTypography.swift */; };
+		C4B5A697809123456789AB /* ZyraFontLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A49697809123456789AB /* ZyraFontLoader.swift */; };
+		62F284D85BA74B4288CD24C6 /* BossState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8E1E9137A241289FAA6790 /* BossState.swift */; };
+		85DC13DD93824C68AADCBC8A /* CharacterPool.swift in Sources */ = {isa = PBXBuildFile; fileRef = C04BE6D03F66492280DB14EF /* CharacterPool.swift */; };
+		A1C2E3F4B5D6478990AB1234 /* CharacterTemplateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A6478990AB1234 /* CharacterTemplateStore.swift */; };
+		867C7E4AD5314A8ABBDA5FBD /* sfx_impact.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 29AF52EBA22A494AB571B8A4 /* sfx_impact.m4a */; };
+		8CF44047CC6445C0A39E9B9D /* sfx_victory.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 26E4547CC8BF4E63AC59D588 /* sfx_victory.m4a */; };
+		902D206161A84F79B52626D5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 122E3D18A1A7449F943FA60A /* Assets.xcassets */; };
+		917FC8C3CD8F4CF2A2F8C175 /* GeometryNormalize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */; };
+		96367C133D4545AF8F282C74 /* sfx_combo.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 58EFCA6D268E44F6BFEA4B42 /* sfx_combo.m4a */; };
+		9651E3CF82B3473B82162C0B /* CharacterTemplates.json in Resources */ = {isa = PBXBuildFile; fileRef = 08260A99EB864B5DB9208F75 /* CharacterTemplates.json */; };
+		9C0A5CCB74634C1DA2F8ADC5 /* sfx_submit.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F0AC2832581B4B6C904D0AD6 /* sfx_submit.m4a */; };
+		B9FAB25F0AF24DB89AA2C54D /* sfx_defeat.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4B117814CDB44E72A0408F8B /* sfx_defeat.m4a */; };
+		C54E1B091F8A4267B644C986 /* sfx_button.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 813873E776B045888A963761 /* sfx_button.m4a */; };
+		C5649781A82849458560D4C3 /* BattleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 513D2D6DBC404D8FA3851308 /* BattleView.swift */; };
+		CECD4922E3A24B25B55E4361 /* sfx_super.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 5DFDD5381CC041DFBB4A69C7 /* sfx_super.m4a */; };
+		D0C1A6D6F9AD403182A69B4E /* bgm_battle.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = B92A83B02BCF4456A695F216 /* bgm_battle.mp3 */; };
+		D49B35B8A52C4B9C8FA4B0C3 /* BattleSequences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372DD3E48BCE412FA28BD430 /* BattleSequences.swift */; };
+		DB5CBF5A7D0045F0BF66ACDE /* AudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F44F1DC166744BAFABF6124C /* AudioManager.swift */; };
+		E71B4C99431445039317AE31 /* AUDIO_LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A941DA36CDDC482C9081F578 /* AUDIO_LICENSE.txt */; };
+		E983C09185BD4F33986624D4 /* ZyraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77414F4BA0494F0BBA7D5EF9 /* ZyraApp.swift */; };
+		F15A469227AC402C985A6358 /* sfx_slash.m4a in Resources */ = {isa = PBXBuildFile; fileRef = C28391EC66A84339B502F432 /* sfx_slash.m4a */; };
+		F2153EB9F83547608AE9113B /* EnergyEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E94068381442E6B29CC385 /* EnergyEngine.swift */; };
+		F56D886423B6440789AD3D7E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A529D5381244C82BB0B4F85 /* HomeView.swift */; };
+		A7B8C9D0E1F2436589012345 /* home.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = B8C9D0E1F243658901234567 /* home.mp4 */; };
+		F2B3C4D5E6478990AB123457 /* battle_bg.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C3D4E5F6478990AB1234568 /* battle_bg.mp4 */; };
+		A3B4C5D6E7F890123456789 /* super_kill.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = B4C5D6E7F8901234567890 /* super_kill.mp4 */; };
+		C7D8E9F012345678901234 /* boss_attack.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = D8E9F0123456789012345 /* boss_attack.mp4 */; };
+		G1R2A3T4E5678901234567 /* fight_great.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = G1R2A3T4E5678901234568 /* fight_great.mp4 */; };
+		G1R2A3T4E5678901234569 /* fight_perfect.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = G1R2A3T4E5678901234570 /* fight_perfect.mp4 */; };
+		G1R2A3D4E5F67890123456 /* GradeFeedbackOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = G1R2A3D4E5F67890123457 /* GradeFeedbackOverlayView.swift */; };
+		S1U2P3E4R5678901234567 /* SuperMoveSkillOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = S1U2P3E4R5678901234568 /* SuperMoveSkillOverlayView.swift */; };
+		B5C6D7E8F9012345678901 /* OneShotVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6D7E8F90123456789012 /* OneShotVideoView.swift */; };
+		C9D0E1F2436589012345678 /* LoopingVideoBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1F243658901234567890 /* LoopingVideoBackgroundView.swift */; };
+		F7128C4DA92D46C487E7F353 /* sfx_fireball.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 64BD044FA4454B3CBAF2100F /* sfx_fireball.m4a */; };
+		F9FE0696A1E8442D9318B2D2 /* sfx_critical.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E7938CD9A0F44B3EA1E6C293 /* sfx_critical.m4a */; };
+		F7E8D9C0B1A243658901234 /* LXGWWenKai-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E6F7D8C9B0A143658901234 /* LXGWWenKai-Bold.ttf */; };
+		ED64DBE1F43E46F9B300147E /* GameCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0A5EFA16A324EBB8FC4B9F1 /* GameCanvas.swift */; };
+		20E251AB31444472916440CF /* BattleCanvasLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 014D7B3C777B46F988095D7C /* BattleCanvasLayout.swift */; };
+		E6359C09189644C58E4032D3 /* BattleBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CCEC90B49E949EEAF6715FB /* BattleBackgroundView.swift */; };
+		DFA656E0C3134000B8515A2E /* BattleWritingLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6911102D8CEA46D9A29C3789 /* BattleWritingLayerView.swift */; };
+		02A41842A29D45CC9CD83A3D /* BattleHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C43EC419DAD4CD5A51C74B7 /* BattleHUDView.swift */; };
+		41B680A7CDB14988A485DA1E /* BattleOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF4F5D5792B427CAEEBA6EC /* BattleOverlayView.swift */; };
+		A1B2C3D4E5F6478990ABCD01 /* VFXPlaceholderLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6478990ABCD0123 /* VFXPlaceholderLabel.swift */; };
+		E9F0123456789012345678 /* MissBossAlertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F012345678901234567890 /* MissBossAlertView.swift */; };
+		B3C4D5E6F7890123456789 /* MissBossRecoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D5E6F789012345678901 /* MissBossRecoverView.swift */; };
+		D5E6F7890123456789012 /* BossAttackStatusBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F789012345678901234 /* BossAttackStatusBannerView.swift */; };
+		F78901234567890123456 /* PlayerBossHitDamageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890123456789012345678 /* PlayerBossHitDamageView.swift */; };
+		E8F9012345678901234567 /* BossSuperHitDamageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9012345678901234567890 /* BossSuperHitDamageView.swift */; };
+		7069CD82ECC44D2CAF65738F /* PlayerStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13DABFD19E34FE8B3CEB873 /* PlayerStatusView.swift */; };
+		515BDFCBE8A6403ABA1982AF /* BossStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DE8FA4D54424ED380D6705A /* BossStatusView.swift */; };
+		3F50A58BF19E41B7846D9016 /* ComboBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86FDA747B004706817646E5 /* ComboBadgeView.swift */; };
+		FF9D099718E44848B3525CD8 /* EnergyRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C628E4F0C8B4195BB575B4C /* EnergyRingView.swift */; };
+		8BF30D259F77490F95D1C728 /* WritingPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 145B6F59FB3B404A944B6E41 /* WritingPanelView.swift */; };
+		28FAFFC4D5FD44F4974E90B5 /* DamageVignetteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E662ABD69874950B3B6560C /* DamageVignetteView.swift */; };
+		EBD3CC7157634297B5365BC4 /* VictoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F08408578B148A6A1592FED /* VictoryView.swift */; };
+		EAD89D6419364554AEF60DC9 /* DefeatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D101FCE951E84564BA604D25 /* DefeatView.swift */; };
+		E722541449704909ACA8F0AE /* BattleCanvasPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3C31B4C66364E998F0F4786 /* BattleCanvasPoint.swift */; };
+		0CD53881E69D4C17BA2F37F1 /* BattleScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3982B41809974564839FEE5F /* BattleScene.swift */; };
+		0A5CCBABD97E471189ADE2B4 /* BattleSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61016EF0F69D4ACCA2665B22 /* BattleSceneView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2821DB03AEDF4ACE88DA6F52 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7B186AD1CC954C9ABA7D7DD6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 21B3CD8AA22B4375B25FF6C0;
+			remoteInfo = Zyra;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		08260A99EB864B5DB9208F75 /* CharacterTemplates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CharacterTemplates.json; sourceTree = "<group>"; };
+		122E3D18A1A7449F943FA60A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		224B441B83264A42975363D0 /* PlayerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerState.swift; path = Core/Models/PlayerState.swift; sourceTree = "<group>"; };
+		26E4547CC8BF4E63AC59D588 /* sfx_victory.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_victory.m4a; sourceTree = "<group>"; };
+		29AF52EBA22A494AB571B8A4 /* sfx_impact.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_impact.m4a; sourceTree = "<group>"; };
+		2A529D5381244C82BB0B4F85 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeView.swift; path = Features/Home/HomeView.swift; sourceTree = "<group>"; };
+		2B03276C6C6642CC823C3757 /* BattleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleEngine.swift; path = Engine/BattleEngine.swift; sourceTree = "<group>"; };
+		36009139F027415C871620A0 /* PencilCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PencilCanvasView.swift; path = Features/Battle/Views/PencilCanvasView.swift; sourceTree = "<group>"; };
+		372DD3E48BCE412FA28BD430 /* BattleSequences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleSequences.swift; path = Features/Battle/Effects/BattleSequences.swift; sourceTree = "<group>"; };
+		3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GeometryNormalize.swift; path = Core/Utils/GeometryNormalize.swift; sourceTree = "<group>"; };
+		40DBF642F2AE49F986FD91D0 /* CharacterTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CharacterTemplate.swift; path = Core/Models/CharacterTemplate.swift; sourceTree = "<group>"; };
+		45A3D794FAE246C8BF14B126 /* ComboEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComboEngine.swift; path = Engine/ComboEngine.swift; sourceTree = "<group>"; };
+		4A8E1E9137A241289FAA6790 /* BossState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossState.swift; path = Core/Models/BossState.swift; sourceTree = "<group>"; };
+		4B117814CDB44E72A0408F8B /* sfx_defeat.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_defeat.m4a; sourceTree = "<group>"; };
+		50DFA450740F47F68EF4258C /* Grade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Grade.swift; path = Core/Models/Grade.swift; sourceTree = "<group>"; };
+		513D2D6DBC404D8FA3851308 /* BattleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleView.swift; path = Features/Battle/BattleView.swift; sourceTree = "<group>"; };
+		58EFCA6D268E44F6BFEA4B42 /* sfx_combo.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_combo.m4a; sourceTree = "<group>"; };
+		5DFDD5381CC041DFBB4A69C7 /* sfx_super.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_super.m4a; sourceTree = "<group>"; };
+		63E94068381442E6B29CC385 /* EnergyEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EnergyEngine.swift; path = Engine/EnergyEngine.swift; sourceTree = "<group>"; };
+		64BD044FA4454B3CBAF2100F /* sfx_fireball.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_fireball.m4a; sourceTree = "<group>"; };
+		651C93F1A34C41D9814902F8 /* ZyraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; name = ZyraTests.xctest; path = .xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		681388DC27C84570B7601BBA /* CharacterSet.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CharacterSet.json; sourceTree = "<group>"; };
+		6D2E9F803B154C7F92485031 /* ZyraTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ZyraTypography.swift; path = Core/Utils/ZyraTypography.swift; sourceTree = "<group>"; };
+		B3A49697809123456789AB /* ZyraFontLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ZyraFontLoader.swift; path = Core/Utils/ZyraFontLoader.swift; sourceTree = "<group>"; };
+		77414F4BA0494F0BBA7D5EF9 /* ZyraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ZyraApp.swift; path = App/ZyraApp.swift; sourceTree = "<group>"; };
+		7F49FDD9BA3C4F6BBA7CD415 /* JudgeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JudgeEngine.swift; path = Engine/JudgeEngine.swift; sourceTree = "<group>"; };
+		813873E776B045888A963761 /* sfx_button.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_button.m4a; sourceTree = "<group>"; };
+		8D1BCD9EB5F543B58FBE8779 /* sfx_miss.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_miss.m4a; sourceTree = "<group>"; };
+		B2C3D4E5F6789012345678 /* beep-warning.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = beep-warning.mp3; sourceTree = "<group>"; };
+		A677012B233549DA8A1EF03E /* BattleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleViewModel.swift; path = Features/Battle/BattleViewModel.swift; sourceTree = "<group>"; };
+		A941DA36CDDC482C9081F578 /* AUDIO_LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = AUDIO_LICENSE.txt; sourceTree = "<group>"; };
+		B6868C0370864AF4A48435A2 /* BossEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossEngine.swift; path = Engine/BossEngine.swift; sourceTree = "<group>"; };
+		B92A83B02BCF4456A695F216 /* bgm_battle.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = bgm_battle.mp3; sourceTree = "<group>"; };
+		BE2E688FEE0F4AD5A315BCD7 /* Zyra.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Zyra.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C04BE6D03F66492280DB14EF /* CharacterPool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CharacterPool.swift; path = Engine/CharacterPool.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A6478990AB1234 /* CharacterTemplateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CharacterTemplateStore.swift; path = Engine/CharacterTemplateStore.swift; sourceTree = "<group>"; };
+		C28391EC66A84339B502F432 /* sfx_slash.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_slash.m4a; sourceTree = "<group>"; };
+		D2756F672B564F86B575173E /* sfx_hit.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_hit.m4a; sourceTree = "<group>"; };
+		D28DE4D25D674A10B77A21EE /* BattlePhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattlePhase.swift; path = Core/Models/BattlePhase.swift; sourceTree = "<group>"; };
+		D2C538A13DE349A9B37B72CA /* JudgeEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudgeEngineTests.swift; sourceTree = "<group>"; };
+		E6F7D8C9B0A143658901234 /* LXGWWenKai-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = LXGWWenKai-Bold.ttf; sourceTree = "<group>"; };
+		E7938CD9A0F44B3EA1E6C293 /* sfx_critical.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_critical.m4a; sourceTree = "<group>"; };
+		F0AC2832581B4B6C904D0AD6 /* sfx_submit.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_submit.m4a; sourceTree = "<group>"; };
+		F44F1DC166744BAFABF6124C /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AudioManager.swift; path = Core/Utils/AudioManager.swift; sourceTree = "<group>"; };
+		F86117CD00C14672940A250C /* EffectPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EffectPlayer.swift; path = Features/Battle/Effects/EffectPlayer.swift; sourceTree = "<group>"; };
+		E0A5EFA16A324EBB8FC4B9F1 /* GameCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GameCanvas.swift; path = Features/Battle/Views/GameCanvas.swift; sourceTree = "<group>"; };
+		014D7B3C777B46F988095D7C /* BattleCanvasLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleCanvasLayout.swift; path = Features/Battle/Views/BattleCanvasLayout.swift; sourceTree = "<group>"; };
+		5CCEC90B49E949EEAF6715FB /* BattleBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleBackgroundView.swift; path = Features/Battle/Views/BattleBackgroundView.swift; sourceTree = "<group>"; };
+		6911102D8CEA46D9A29C3789 /* BattleWritingLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleWritingLayerView.swift; path = Features/Battle/Views/BattleWritingLayerView.swift; sourceTree = "<group>"; };
+		2C43EC419DAD4CD5A51C74B7 /* BattleHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleHUDView.swift; path = Features/Battle/Views/BattleHUDView.swift; sourceTree = "<group>"; };
+		4BF4F5D5792B427CAEEBA6EC /* BattleOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleOverlayView.swift; path = Features/Battle/Views/BattleOverlayView.swift; sourceTree = "<group>"; };
+		B2C3D4E5F6478990ABCD0123 /* VFXPlaceholderLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VFXPlaceholderLabel.swift; path = Features/Battle/Views/VFXPlaceholderLabel.swift; sourceTree = "<group>"; };
+		F012345678901234567890 /* MissBossAlertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MissBossAlertView.swift; path = Features/Battle/Views/MissBossAlertView.swift; sourceTree = "<group>"; };
+		C4D5E6F789012345678901 /* MissBossRecoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MissBossRecoverView.swift; path = Features/Battle/Views/MissBossRecoverView.swift; sourceTree = "<group>"; };
+		E6F789012345678901234 /* BossAttackStatusBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossAttackStatusBannerView.swift; path = Features/Battle/Views/BossAttackStatusBannerView.swift; sourceTree = "<group>"; };
+		890123456789012345678 /* PlayerBossHitDamageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBossHitDamageView.swift; path = Features/Battle/Views/PlayerBossHitDamageView.swift; sourceTree = "<group>"; };
+		9012345678901234567890 /* BossSuperHitDamageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossSuperHitDamageView.swift; path = Features/Battle/Views/BossSuperHitDamageView.swift; sourceTree = "<group>"; };
+		D13DABFD19E34FE8B3CEB873 /* PlayerStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerStatusView.swift; path = Features/Battle/Views/PlayerStatusView.swift; sourceTree = "<group>"; };
+		4DE8FA4D54424ED380D6705A /* BossStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossStatusView.swift; path = Features/Battle/Views/BossStatusView.swift; sourceTree = "<group>"; };
+		F86FDA747B004706817646E5 /* ComboBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComboBadgeView.swift; path = Features/Battle/Views/ComboBadgeView.swift; sourceTree = "<group>"; };
+		6C628E4F0C8B4195BB575B4C /* EnergyRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EnergyRingView.swift; path = Features/Battle/Views/EnergyRingView.swift; sourceTree = "<group>"; };
+		145B6F59FB3B404A944B6E41 /* WritingPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WritingPanelView.swift; path = Features/Battle/Views/WritingPanelView.swift; sourceTree = "<group>"; };
+		0E662ABD69874950B3B6560C /* DamageVignetteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DamageVignetteView.swift; path = Features/Battle/Effects/DamageVignetteView.swift; sourceTree = "<group>"; };
+		6F08408578B148A6A1592FED /* VictoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VictoryView.swift; path = Features/Battle/Result/VictoryView.swift; sourceTree = "<group>"; };
+		D101FCE951E84564BA604D25 /* DefeatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DefeatView.swift; path = Features/Battle/Result/DefeatView.swift; sourceTree = "<group>"; };
+		E3C31B4C66364E998F0F4786 /* BattleCanvasPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleCanvasPoint.swift; path = Features/Battle/Scene/BattleCanvasPoint.swift; sourceTree = "<group>"; };
+		3982B41809974564839FEE5F /* BattleScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleScene.swift; path = Features/Battle/Scene/BattleScene.swift; sourceTree = "<group>"; };
+		61016EF0F69D4ACCA2665B22 /* BattleSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleSceneView.swift; path = Features/Battle/Scene/BattleSceneView.swift; sourceTree = "<group>"; };
+		B8C9D0E1F243658901234567 /* home.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = home.mp4; sourceTree = "<group>"; };
+		C3D4E5F6478990AB1234568 /* battle_bg.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = battle_bg.mp4; sourceTree = "<group>"; };
+		B4C5D6E7F8901234567890 /* super_kill.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = super_kill.mp4; sourceTree = "<group>"; };
+		D8E9F0123456789012345 /* boss_attack.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = boss_attack.mp4; sourceTree = "<group>"; };
+		G1R2A3T4E5678901234568 /* fight_great.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = fight_great.mp4; sourceTree = "<group>"; };
+		G1R2A3T4E5678901234570 /* fight_perfect.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = fight_perfect.mp4; sourceTree = "<group>"; };
+		G1R2A3D4E5F67890123457 /* GradeFeedbackOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GradeFeedbackOverlayView.swift; path = Features/Battle/Views/GradeFeedbackOverlayView.swift; sourceTree = "<group>"; };
+		S1U2P3E4R5678901234568 /* SuperMoveSkillOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SuperMoveSkillOverlayView.swift; path = Features/Battle/Views/SuperMoveSkillOverlayView.swift; sourceTree = "<group>"; };
+		C6D7E8F90123456789012 /* OneShotVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OneShotVideoView.swift; path = Features/Battle/Effects/OneShotVideoView.swift; sourceTree = "<group>"; };
+		D0E1F243658901234567890 /* LoopingVideoBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoopingVideoBackgroundView.swift; path = Features/Home/LoopingVideoBackgroundView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6C7597C4B5E44D1DB4E718F5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B803C8DEF8CC41E8967B7D6B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		127AC2C4D0784CA79E805A01 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				122E3D18A1A7449F943FA60A /* Assets.xcassets */,
+				D5E6F789012345678901234 /* Fonts */,
+				681388DC27C84570B7601BBA /* CharacterSet.json */,
+				C3ABE2D28F934890BF479340 /* Audio */,
+				E1F2436589012345678901 /* Video */,
+				08260A99EB864B5DB9208F75 /* CharacterTemplates.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D5E6F789012345678901234 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				E6F7D8C9B0A143658901234 /* LXGWWenKai-Bold.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		23F07FF681274E058D93438D /* Zyra */ = {
+			isa = PBXGroup;
+			children = (
+				77414F4BA0494F0BBA7D5EF9 /* ZyraApp.swift */,
+				D28DE4D25D674A10B77A21EE /* BattlePhase.swift */,
+				4A8E1E9137A241289FAA6790 /* BossState.swift */,
+				40DBF642F2AE49F986FD91D0 /* CharacterTemplate.swift */,
+				50DFA450740F47F68EF4258C /* Grade.swift */,
+				224B441B83264A42975363D0 /* PlayerState.swift */,
+				3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */,
+				6D2E9F803B154C7F92485031 /* ZyraTypography.swift */,
+				B3A49697809123456789AB /* ZyraFontLoader.swift */,
+				F44F1DC166744BAFABF6124C /* AudioManager.swift */,
+				2B03276C6C6642CC823C3757 /* BattleEngine.swift */,
+				B6868C0370864AF4A48435A2 /* BossEngine.swift */,
+				C04BE6D03F66492280DB14EF /* CharacterPool.swift */,
+				B1C2D3E4F5A6478990AB1234 /* CharacterTemplateStore.swift */,
+				45A3D794FAE246C8BF14B126 /* ComboEngine.swift */,
+				63E94068381442E6B29CC385 /* EnergyEngine.swift */,
+				7F49FDD9BA3C4F6BBA7CD415 /* JudgeEngine.swift */,
+				513D2D6DBC404D8FA3851308 /* BattleView.swift */,
+				A677012B233549DA8A1EF03E /* BattleViewModel.swift */,
+				372DD3E48BCE412FA28BD430 /* BattleSequences.swift */,
+				F86117CD00C14672940A250C /* EffectPlayer.swift */,
+				C6D7E8F90123456789012 /* OneShotVideoView.swift */,
+				E3C31B4C66364E998F0F4786 /* BattleCanvasPoint.swift */,
+				3982B41809974564839FEE5F /* BattleScene.swift */,
+				61016EF0F69D4ACCA2665B22 /* BattleSceneView.swift */,
+				E0A5EFA16A324EBB8FC4B9F1 /* GameCanvas.swift */,
+				014D7B3C777B46F988095D7C /* BattleCanvasLayout.swift */,
+				5CCEC90B49E949EEAF6715FB /* BattleBackgroundView.swift */,
+				6911102D8CEA46D9A29C3789 /* BattleWritingLayerView.swift */,
+				2C43EC419DAD4CD5A51C74B7 /* BattleHUDView.swift */,
+				4BF4F5D5792B427CAEEBA6EC /* BattleOverlayView.swift */,
+				B2C3D4E5F6478990ABCD0123 /* VFXPlaceholderLabel.swift */,
+				F012345678901234567890 /* MissBossAlertView.swift */,
+				C4D5E6F789012345678901 /* MissBossRecoverView.swift */,
+				E6F789012345678901234 /* BossAttackStatusBannerView.swift */,
+				G1R2A3D4E5F67890123457 /* GradeFeedbackOverlayView.swift */,
+				S1U2P3E4R5678901234568 /* SuperMoveSkillOverlayView.swift */,
+				890123456789012345678 /* PlayerBossHitDamageView.swift */,
+				9012345678901234567890 /* BossSuperHitDamageView.swift */,
+				D13DABFD19E34FE8B3CEB873 /* PlayerStatusView.swift */,
+				4DE8FA4D54424ED380D6705A /* BossStatusView.swift */,
+				F86FDA747B004706817646E5 /* ComboBadgeView.swift */,
+				6C628E4F0C8B4195BB575B4C /* EnergyRingView.swift */,
+				145B6F59FB3B404A944B6E41 /* WritingPanelView.swift */,
+				0E662ABD69874950B3B6560C /* DamageVignetteView.swift */,
+				6F08408578B148A6A1592FED /* VictoryView.swift */,
+				D101FCE951E84564BA604D25 /* DefeatView.swift */,
+				36009139F027415C871620A0 /* PencilCanvasView.swift */,
+				2A529D5381244C82BB0B4F85 /* HomeView.swift */,
+				D0E1F243658901234567890 /* LoopingVideoBackgroundView.swift */,
+				127AC2C4D0784CA79E805A01 /* Resources */,
+			);
+			path = Zyra;
+			sourceTree = "<group>";
+		};
+		57D7E3E2D7BC435CAE131BEB /* ZyraTests */ = {
+			isa = PBXGroup;
+			children = (
+				D2C538A13DE349A9B37B72CA /* JudgeEngineTests.swift */,
+			);
+			path = ZyraTests;
+			sourceTree = "<group>";
+		};
+		6CE201C7CD4E4AF78FA60CDC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BE2E688FEE0F4AD5A315BCD7 /* Zyra.app */,
+				651C93F1A34C41D9814902F8 /* ZyraTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BBEF150F13BB4B4FB45A663C = {
+			isa = PBXGroup;
+			children = (
+				23F07FF681274E058D93438D /* Zyra */,
+				57D7E3E2D7BC435CAE131BEB /* ZyraTests */,
+				6CE201C7CD4E4AF78FA60CDC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C3ABE2D28F934890BF479340 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				A941DA36CDDC482C9081F578 /* AUDIO_LICENSE.txt */,
+				B92A83B02BCF4456A695F216 /* bgm_battle.mp3 */,
+				813873E776B045888A963761 /* sfx_button.m4a */,
+				58EFCA6D268E44F6BFEA4B42 /* sfx_combo.m4a */,
+				E7938CD9A0F44B3EA1E6C293 /* sfx_critical.m4a */,
+				4B117814CDB44E72A0408F8B /* sfx_defeat.m4a */,
+				64BD044FA4454B3CBAF2100F /* sfx_fireball.m4a */,
+				D2756F672B564F86B575173E /* sfx_hit.m4a */,
+				29AF52EBA22A494AB571B8A4 /* sfx_impact.m4a */,
+				8D1BCD9EB5F543B58FBE8779 /* sfx_miss.m4a */,
+				B2C3D4E5F6789012345678 /* beep-warning.mp3 */,
+				C28391EC66A84339B502F432 /* sfx_slash.m4a */,
+				F0AC2832581B4B6C904D0AD6 /* sfx_submit.m4a */,
+				5DFDD5381CC041DFBB4A69C7 /* sfx_super.m4a */,
+				26E4547CC8BF4E63AC59D588 /* sfx_victory.m4a */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		E1F2436589012345678901 /* Video */ = {
+			isa = PBXGroup;
+			children = (
+				B8C9D0E1F243658901234567 /* home.mp4 */,
+				C3D4E5F6478990AB1234568 /* battle_bg.mp4 */,
+				B4C5D6E7F8901234567890 /* super_kill.mp4 */,
+				D8E9F0123456789012345 /* boss_attack.mp4 */,
+				G1R2A3T4E5678901234568 /* fight_great.mp4 */,
+				G1R2A3T4E5678901234570 /* fight_perfect.mp4 */,
+			);
+			path = Video;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		21B3CD8AA22B4375B25FF6C0 /* Zyra */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CCA9896DBF684E6DB71D52CE /* Build configuration list for PBXNativeTarget "Zyra" */;
+			buildPhases = (
+				17EF5186118B45ECA75BE036 /* Sources */,
+				6C7597C4B5E44D1DB4E718F5 /* Frameworks */,
+				B6746989CE354673825653A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Zyra;
+			productName = Zyra;
+			productReference = BE2E688FEE0F4AD5A315BCD7 /* Zyra.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8EE18A6D772F4DA2842757DE /* ZyraTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2F35561D6AEA4FB9B650141C /* Build configuration list for PBXNativeTarget "ZyraTests" */;
+			buildPhases = (
+				0C1AF78338F9469CA1DB1E89 /* Sources */,
+				B803C8DEF8CC41E8967B7D6B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6F658C55933843FD89DB17D2 /* PBXTargetDependency */,
+			);
+			name = ZyraTests;
+			productName = ZyraTests;
+			productReference = 651C93F1A34C41D9814902F8 /* ZyraTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7B186AD1CC954C9ABA7D7DD6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					21B3CD8AA22B4375B25FF6C0 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					8EE18A6D772F4DA2842757DE = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = 21B3CD8AA22B4375B25FF6C0;
+					};
+				};
+			};
+			buildConfigurationList = B17CE1E5694B44DE914BAFCA /* Build configuration list for PBXProject "Zyra" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BBEF150F13BB4B4FB45A663C;
+			productRefGroup = 6CE201C7CD4E4AF78FA60CDC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				21B3CD8AA22B4375B25FF6C0 /* Zyra */,
+				8EE18A6D772F4DA2842757DE /* ZyraTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B6746989CE354673825653A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				902D206161A84F79B52626D5 /* Assets.xcassets in Resources */,
+				205DE674B0B54CC1A68702F7 /* CharacterSet.json in Resources */,
+				E71B4C99431445039317AE31 /* AUDIO_LICENSE.txt in Resources */,
+				D0C1A6D6F9AD403182A69B4E /* bgm_battle.mp3 in Resources */,
+				C54E1B091F8A4267B644C986 /* sfx_button.m4a in Resources */,
+				96367C133D4545AF8F282C74 /* sfx_combo.m4a in Resources */,
+				F9FE0696A1E8442D9318B2D2 /* sfx_critical.m4a in Resources */,
+				B9FAB25F0AF24DB89AA2C54D /* sfx_defeat.m4a in Resources */,
+				F7128C4DA92D46C487E7F353 /* sfx_fireball.m4a in Resources */,
+				0CB4561D245848A1A080E90B /* sfx_hit.m4a in Resources */,
+				867C7E4AD5314A8ABBDA5FBD /* sfx_impact.m4a in Resources */,
+				3C1CF9FBBDB948E1B5967D13 /* sfx_miss.m4a in Resources */,
+				A1B2C3D4E5F678901234567 /* beep-warning.mp3 in Resources */,
+				F15A469227AC402C985A6358 /* sfx_slash.m4a in Resources */,
+				9C0A5CCB74634C1DA2F8ADC5 /* sfx_submit.m4a in Resources */,
+				CECD4922E3A24B25B55E4361 /* sfx_super.m4a in Resources */,
+				8CF44047CC6445C0A39E9B9D /* sfx_victory.m4a in Resources */,
+				9651E3CF82B3473B82162C0B /* CharacterTemplates.json in Resources */,
+				A7B8C9D0E1F2436589012345 /* home.mp4 in Resources */,
+				F2B3C4D5E6478990AB123457 /* battle_bg.mp4 in Resources */,
+				A3B4C5D6E7F890123456789 /* super_kill.mp4 in Resources */,
+				C7D8E9F012345678901234 /* boss_attack.mp4 in Resources */,
+				G1R2A3T4E5678901234567 /* fight_great.mp4 in Resources */,
+				G1R2A3T4E5678901234569 /* fight_perfect.mp4 in Resources */,
+				F7E8D9C0B1A243658901234 /* LXGWWenKai-Bold.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0C1AF78338F9469CA1DB1E89 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0ABA684B6FF944C995E9CCD9 /* JudgeEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		17EF5186118B45ECA75BE036 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E983C09185BD4F33986624D4 /* ZyraApp.swift in Sources */,
+				1B49E2F61A204618BA54FC4C /* BattlePhase.swift in Sources */,
+				62F284D85BA74B4288CD24C6 /* BossState.swift in Sources */,
+				5355F92FFBE44E328FCBF27D /* CharacterTemplate.swift in Sources */,
+				284F45A3364D4303B585AECD /* Grade.swift in Sources */,
+				46B23A7A3824455C8BF082F3 /* PlayerState.swift in Sources */,
+				5C1D8E7F2A904B6E81374920 /* ZyraTypography.swift in Sources */,
+				C4B5A697809123456789AB /* ZyraFontLoader.swift in Sources */,
+				DB5CBF5A7D0045F0BF66ACDE /* AudioManager.swift in Sources */,
+				917FC8C3CD8F4CF2A2F8C175 /* GeometryNormalize.swift in Sources */,
+				51465C4DD3144664BE1EBB20 /* BattleEngine.swift in Sources */,
+				3EBACB8BD7704311B4DE23CE /* BossEngine.swift in Sources */,
+				85DC13DD93824C68AADCBC8A /* CharacterPool.swift in Sources */,
+				A1C2E3F4B5D6478990AB1234 /* CharacterTemplateStore.swift in Sources */,
+				5A3A80EADA074F85B1E0B378 /* ComboEngine.swift in Sources */,
+				F2153EB9F83547608AE9113B /* EnergyEngine.swift in Sources */,
+				0E6C3973C76849F9833DE3C8 /* JudgeEngine.swift in Sources */,
+				C5649781A82849458560D4C3 /* BattleView.swift in Sources */,
+				2FF840584F774DD7A136DFC5 /* BattleViewModel.swift in Sources */,
+				D49B35B8A52C4B9C8FA4B0C3 /* BattleSequences.swift in Sources */,
+				5303C83A840C4298B90C2EE4 /* EffectPlayer.swift in Sources */,
+				B5C6D7E8F9012345678901 /* OneShotVideoView.swift in Sources */,
+				ED64DBE1F43E46F9B300147E /* GameCanvas.swift in Sources */,
+				20E251AB31444472916440CF /* BattleCanvasLayout.swift in Sources */,
+				E6359C09189644C58E4032D3 /* BattleBackgroundView.swift in Sources */,
+				DFA656E0C3134000B8515A2E /* BattleWritingLayerView.swift in Sources */,
+				02A41842A29D45CC9CD83A3D /* BattleHUDView.swift in Sources */,
+				41B680A7CDB14988A485DA1E /* BattleOverlayView.swift in Sources */,
+				A1B2C3D4E5F6478990ABCD01 /* VFXPlaceholderLabel.swift in Sources */,
+				E9F0123456789012345678 /* MissBossAlertView.swift in Sources */,
+				B3C4D5E6F7890123456789 /* MissBossRecoverView.swift in Sources */,
+				D5E6F7890123456789012 /* BossAttackStatusBannerView.swift in Sources */,
+				G1R2A3D4E5F67890123456 /* GradeFeedbackOverlayView.swift in Sources */,
+				S1U2P3E4R5678901234567 /* SuperMoveSkillOverlayView.swift in Sources */,
+				F78901234567890123456 /* PlayerBossHitDamageView.swift in Sources */,
+				E8F9012345678901234567 /* BossSuperHitDamageView.swift in Sources */,
+				7069CD82ECC44D2CAF65738F /* PlayerStatusView.swift in Sources */,
+				515BDFCBE8A6403ABA1982AF /* BossStatusView.swift in Sources */,
+				3F50A58BF19E41B7846D9016 /* ComboBadgeView.swift in Sources */,
+				FF9D099718E44848B3525CD8 /* EnergyRingView.swift in Sources */,
+				8BF30D259F77490F95D1C728 /* WritingPanelView.swift in Sources */,
+				28FAFFC4D5FD44F4974E90B5 /* DamageVignetteView.swift in Sources */,
+				EBD3CC7157634297B5365BC4 /* VictoryView.swift in Sources */,
+				EAD89D6419364554AEF60DC9 /* DefeatView.swift in Sources */,
+				E722541449704909ACA8F0AE /* BattleCanvasPoint.swift in Sources */,
+				0CD53881E69D4C17BA2F37F1 /* BattleScene.swift in Sources */,
+				0A5CCBABD97E471189ADE2B4 /* BattleSceneView.swift in Sources */,
+				4A6F3B1525D04EC8AA66C5BB /* PencilCanvasView.swift in Sources */,
+				F56D886423B6440789AD3D7E /* HomeView.swift in Sources */,
+				C9D0E1F2436589012345678 /* LoopingVideoBackgroundView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6F658C55933843FD89DB17D2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 21B3CD8AA22B4375B25FF6C0 /* Zyra */;
+			targetProxy = 2821DB03AEDF4ACE88DA6F52 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		04E219C0E32E498DB9615A10 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				DEVELOPMENT_TEAM = 37DZ2WFV4X;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Zyra/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "字域-火焰领主";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zyra.fight;
+				PRODUCT_NAME = Zyra;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		08962E2A3CA84DDB97AE18C6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zyra.fight.tests;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Zyra.app/Zyra";
+			};
+			name = Release;
+		};
+		607EF210CE2647F9B5F3E752 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6FAB60D03F4049C6913F0F90 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8F19271024A44ADC8B068B94 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				DEVELOPMENT_TEAM = 37DZ2WFV4X;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Zyra/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "字域-火焰领主";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zyra.fight;
+				PRODUCT_NAME = Zyra;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		DE9B66C6028340FEBA6FC3C8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zyra.fight.tests;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Zyra.app/Zyra";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2F35561D6AEA4FB9B650141C /* Build configuration list for PBXNativeTarget "ZyraTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE9B66C6028340FEBA6FC3C8 /* Debug */,
+				08962E2A3CA84DDB97AE18C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B17CE1E5694B44DE914BAFCA /* Build configuration list for PBXProject "Zyra" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FAB60D03F4049C6913F0F90 /* Debug */,
+				607EF210CE2647F9B5F3E752 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CCA9896DBF684E6DB71D52CE /* Build configuration list for PBXNativeTarget "Zyra" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				04E219C0E32E498DB9615A10 /* Debug */,
+				8F19271024A44ADC8B068B94 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7B186AD1CC954C9ABA7D7DD6 /* Project object */;
+}
