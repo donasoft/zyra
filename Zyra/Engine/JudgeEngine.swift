@@ -11,44 +11,74 @@ final class JudgeEngine {
 
     var loadedTemplateCount: Int { store.loadedCount }
 
-    func evaluate(strokes: [NormalizedStroke], character: String) -> (grade: Grade, score: Int) {
-        store.ensureReady()
-        guard let template = store.template(for: character), !template.strokes.isEmpty else {
+    /// 根据 PencilKit force/azimuth 区分初代 Pencil 与手指，返回对应 leniency。
+    func inputLeniency(from drawing: PKDrawing) -> CGFloat {
+        #if targetEnvironment(simulator)
+        return JudgeCalibration.simulatorLeniency
+        #else
+        var pencilSamples = 0
+        var totalSamples = 0
+
+        for stroke in drawing.strokes {
+            let path = stroke.path
+            let sampleCount = 16
+            for i in 0..<sampleCount {
+                let t = CGFloat(i) / CGFloat(max(sampleCount - 1, 1))
+                let point = path.interpolatedPoint(at: t)
+                totalSamples += 1
+                if isLegacyPencilSample(point) {
+                    pencilSamples += 1
+                }
+            }
+        }
+
+        guard totalSamples > 0 else { return JudgeCalibration.legacyPencilLeniency }
+        let ratio = CGFloat(pencilSamples) / CGFloat(totalSamples)
+        if ratio >= JudgeCalibration.pencilSampleRatio {
+            return JudgeCalibration.legacyPencilLeniency
+        }
+        return JudgeCalibration.fingerLeniency
+        #endif
+    }
+
+    func evaluate(
+        strokes: [NormalizedStroke],
+        character: String,
+        leniency: CGFloat = JudgeCalibration.defaultLeniency
+    ) -> (grade: Grade, score: Int) {
+        guard let prepared = store.prepared(for: character),
+              !prepared.template.strokes.isEmpty else {
             return (.miss, 0)
         }
-        let score = scoreStrokes(strokes, template: template)
+        let score = scoreStrokes(strokes, prepared: prepared, leniency: leniency)
         return (Grade(score: score), score)
     }
 
-    func strokes(from drawing: PKDrawing, canvasSize: CGSize) -> [NormalizedStroke] {
-        var size = canvasSize
-        if size.width <= 1 || size.height <= 1 {
-            let bounds = drawing.bounds
-            if bounds.width > 1, bounds.height > 1 {
-                size = bounds.size
-            } else {
-                size = CGSize(width: 580, height: 110)
-            }
-        }
+    func strokes(
+        from drawing: PKDrawing,
+        canvasSize: CGSize,
+        templateRegion: CGRect? = nil
+    ) -> [NormalizedStroke] {
         guard !drawing.strokes.isEmpty else { return [] }
+
+        let size = resolvedCanvasSize(canvasSize, drawing: drawing)
 
         var rawStrokes: [[CGPoint]] = []
         for stroke in drawing.strokes {
-            let path = stroke.path
-            var points: [CGPoint] = []
-            let steps = 8
-            for i in 0...steps {
-                let t = CGFloat(i) / CGFloat(steps)
-                points.append(path.interpolatedLocation(at: t))
-            }
-            rawStrokes.append(points)
+            rawStrokes.append(samplePoints(from: stroke.path))
         }
 
-        let allPoints = rawStrokes.flatMap { $0 }
-        guard !allPoints.isEmpty else { return [] }
+        let canvasPoints = rawStrokes.flatMap {
+            GeometryNormalize.normalize(points: $0, in: size)
+        }
+        guard GeometryNormalize.passesWritingCanvasGate(canvasPoints: canvasPoints) else { return [] }
+
+        let region = templateRegion ?? CGRect(x: 0, y: 0, width: 1, height: 1)
 
         return rawStrokes.map { points in
-            let normalized = GeometryNormalize.normalizeToInkBoundingBox(points: points, among: allPoints)
+            let inCanvas = GeometryNormalize.normalize(points: points, in: size)
+            let inkNormalized = GeometryNormalize.normalizeToInkBoundingBox(points: inCanvas, among: canvasPoints)
+            let normalized = GeometryNormalize.mapUnitSquareToRegion(inkNormalized, region: region)
             let (start, end) = strokeEndpoints(from: normalized)
             return NormalizedStroke(
                 points: normalized,
@@ -57,133 +87,191 @@ final class JudgeEngine {
         }
     }
 
-    private func scoreStrokes(_ user: [NormalizedStroke], template: CharacterTemplate) -> Int {
+    private func resolvedCanvasSize(_ canvasSize: CGSize, drawing: PKDrawing) -> CGSize {
+        if canvasSize.width > 1, canvasSize.height > 1 {
+            return canvasSize
+        }
+        let bounds = drawing.bounds
+        if bounds.width > 1, bounds.height > 1 {
+            return bounds.size
+        }
+        return CGSize(width: 580, height: 110)
+    }
+
+    /// iPadOS 15.x：azimuth 为 CGFloat（弧度）；手指 force/altitude 通常为 0。
+    private func isLegacyPencilSample(_ point: PKStrokePoint) -> Bool {
+        if point.force > JudgeCalibration.pencilForceThreshold {
+            return true
+        }
+        return abs(point.azimuth) > 0.01 || point.altitude > 0.01
+    }
+
+    /// iPadOS 15 兼容：使用 interpolatedPoint/Location(at: 0~1)，不依赖 iOS 16+ parametricRange。
+    private func samplePoints(from path: PKStrokePath) -> [CGPoint] {
+        let targetCount = StrokeMetrics.MatchThresholds.resampleCount
+        return (0..<targetCount).map { i in
+            let t = CGFloat(i) / CGFloat(max(targetCount - 1, 1))
+            return path.interpolatedLocation(at: t)
+        }
+    }
+
+    private func scoreStrokes(
+        _ user: [NormalizedStroke],
+        prepared: PreparedCharacterTemplate,
+        leniency: CGFloat
+    ) -> Int {
         guard !user.isEmpty else { return 0 }
 
-        let templateStrokes = template.strokes
-        let characterPosition = characterLevelPositionScore(user: user, template: templateStrokes)
-        let matched = matchStrokesGreedy(user: user, template: templateStrokes)
-        let directionScore = max(matched.directionScore, fallbackDirectionScore(user: user, template: templateStrokes))
-        let effortScore = inkEffortScore(user: user)
+        let strokeMatchScore = scoreFromStrokeMatching(user: user, prepared: prepared, leniency: leniency)
+        let shapeScore = characterShapeScore(user: user, prepared: prepared, leniency: leniency)
+        let total = max(strokeMatchScore, shapeScore)
+        return max(0, min(100, total))
+    }
 
-        let positionScore = max(characterPosition, matched.positionScore)
-        let total = positionScore * 0.52 + directionScore * 0.23 + effortScore * 0.25
+    private func scoreFromStrokeMatching(
+        user: [NormalizedStroke],
+        prepared: PreparedCharacterTemplate,
+        leniency: CGFloat
+    ) -> Int {
+        let templateStrokes = prepared.template.strokes
+        let matched = matchStrokesGreedy(user: user, prepared: prepared, leniency: leniency)
+        guard !matched.pairs.isEmpty else { return 0 }
 
-        var score = Int(total.rounded())
-        // 在面板上写了有效笔迹且与参考字大致重叠 → 至少 GREAT
-        if effortScore >= 35 && positionScore >= 38 {
-            score = max(score, 55)
+        let pathScore = matched.pairs.map(\.pathScore).reduce(0, +) / Double(matched.pairs.count)
+        let coverageScore = coverageScore(
+            matchedCount: matched.pairs.count,
+            userCount: user.count,
+            templateCount: templateStrokes.count
+        )
+        let directionScore = matched.pairs.map(\.directionScore).reduce(0, +) / Double(matched.pairs.count)
+        let orderScore = orderScore(
+            from: matched.pairs,
+            userCount: user.count,
+            templateCount: templateStrokes.count
+        )
+
+        var total = pathScore * 0.45
+            + coverageScore * 0.30
+            + directionScore * 0.15
+            + orderScore * 0.10
+
+        if coverageScore < 25 || pathScore < 22 {
+            total = min(total, 55)
+        }
+
+        return max(0, min(100, Int(total.rounded())))
+    }
+
+    /// 整字形状兜底：Pencil 分段与模板笔画数不一致时仍能得分。
+    private func characterShapeScore(
+        user: [NormalizedStroke],
+        prepared: PreparedCharacterTemplate,
+        leniency: CGFloat
+    ) -> Int {
+        let userPoints = user.flatMap(\.points)
+        guard !userPoints.isEmpty else { return 0 }
+
+        let templatePoints = prepared.resampledStrokes.flatMap { $0 }
+        guard !templatePoints.isEmpty else { return 0 }
+
+        let avgDist = userPoints.reduce(CGFloat(0)) { partial, point in
+            let nearest = templatePoints.map { hypot(point.x - $0.x, point.y - $0.y) }.min() ?? 1
+            return partial + nearest
+        } / CGFloat(userPoints.count)
+
+        let distThreshold = StrokeMetrics.MatchThresholds.averageDistance * leniency * 1.35
+        let proximityScore = max(0, 100 - Double(avgDist / distThreshold) * 100)
+
+        let userBox = StrokeMetrics.boundingBox(userPoints)
+        let templateBox: CGRect
+        if let region = GeometryNormalize.templateRegionRect(from: prepared.template.regions) {
+            templateBox = region
+        } else {
+            templateBox = StrokeMetrics.boundingBox(templatePoints)
+        }
+        let layoutScore = StrokeMetrics.shapeSimilarity(userBox, templateBox)
+
+        let strokeCountRatio = Double(min(user.count, prepared.template.strokes.count))
+            / Double(max(user.count, prepared.template.strokes.count))
+        let strokeCountScore = strokeCountRatio * 100
+
+        let total = proximityScore * 0.50 + layoutScore * 0.35 + strokeCountScore * 0.15
+        return max(0, min(100, Int(total.rounded())))
+    }
+
+    private func coverageScore(matchedCount: Int, userCount: Int, templateCount: Int) -> Double {
+        guard templateCount > 0 else { return 0 }
+        var score = 100 * Double(matchedCount) / Double(templateCount)
+        if abs(userCount - templateCount) > 2 {
+            score *= 0.72
+        } else if abs(userCount - templateCount) > 1 {
+            score *= 0.88
         }
         return score
-    }
-
-    private func inkEffortScore(user: [NormalizedStroke]) -> Double {
-        let pointCount = user.reduce(0) { $0 + $1.points.count }
-        let strokeFactor = min(100, Double(user.count) * 35)
-        let pointFactor = min(100, Double(pointCount) * 4)
-        return max(strokeFactor, pointFactor)
-    }
-
-    private func fallbackDirectionScore(
-        user: [NormalizedStroke],
-        template: [CharacterTemplate.StrokeTemplate]
-    ) -> Double {
-        guard !user.isEmpty, !template.isEmpty else { return 0 }
-        var sum = 0.0
-        for stroke in user {
-            var best = 0.0
-            for tpl in template {
-                let pts = strokeTemplatePoints(tpl)
-                let (start, end) = strokeEndpoints(from: pts)
-                let expected = StrokeMetrics.direction(from: start, to: end)
-                let diff = StrokeMetrics.angleDifference(stroke.direction, expected)
-                best = max(best, max(0, 100 - diff))
-            }
-            sum += best
-        }
-        return sum / Double(user.count)
-    }
-
-    private func characterLevelPositionScore(
-        user: [NormalizedStroke],
-        template: [CharacterTemplate.StrokeTemplate]
-    ) -> Double {
-        let userPoints = user.flatMap(\.points)
-        let templatePoints = template.flatMap { strokeTemplatePoints($0) }
-        guard !userPoints.isEmpty, !templatePoints.isEmpty else { return 0 }
-        let userBox = StrokeMetrics.boundingBox(userPoints)
-        let templateBox = StrokeMetrics.boundingBox(templatePoints)
-        return StrokeMetrics.shapeSimilarity(userBox, templateBox)
-    }
-
-    private struct MatchScores {
-        var orderScore: Double = 0
-        var directionScore: Double = 0
-        var positionScore: Double = 0
     }
 
     private struct StrokePair {
         let userIndex: Int
         let templateIndex: Int
-        let positionScore: Double
+        let pathScore: Double
         let directionScore: Double
+    }
+
+    private struct MatchResult {
+        var pairs: [StrokePair] = []
     }
 
     private func matchStrokesGreedy(
         user: [NormalizedStroke],
-        template: [CharacterTemplate.StrokeTemplate]
-    ) -> MatchScores {
-        guard !user.isEmpty, !template.isEmpty else { return MatchScores() }
+        prepared: PreparedCharacterTemplate,
+        leniency: CGFloat
+    ) -> MatchResult {
+        let template = prepared.template.strokes
+        guard !user.isEmpty, !template.isEmpty else { return MatchResult() }
 
         var pairs: [StrokePair] = []
         var usedTemplate = Set<Int>()
 
         for userIndex in user.indices {
             let userStroke = user[userIndex]
-            let userBox = StrokeMetrics.boundingBox(userStroke.points)
             var bestTemplateIndex = -1
-            var bestIoU = 0.0
+            var bestMatch = StrokeMetrics.StrokeMatchResult(isMatch: false, quality: 0)
 
             for templateIndex in template.indices where !usedTemplate.contains(templateIndex) {
-                let templateStroke = template[templateIndex]
-                let templateBox = StrokeMetrics.boundingBox(strokeTemplatePoints(templateStroke))
-                let overlap = StrokeMetrics.iou(userBox, templateBox)
-                if overlap > bestIoU {
-                    bestIoU = overlap
+                let templateResampled = prepared.resampledStrokes[templateIndex]
+                let result = StrokeMetrics.evaluateStrokeMatch(
+                    user: userStroke.points,
+                    template: templateResampled,
+                    leniency: leniency
+                )
+                if result.quality > bestMatch.quality {
+                    bestMatch = result
                     bestTemplateIndex = templateIndex
                 }
             }
 
-            guard bestTemplateIndex >= 0, bestIoU > 0.01 else { continue }
+            guard bestTemplateIndex >= 0 else { continue }
+            let accepted = bestMatch.isMatch || bestMatch.quality >= 38
+            guard accepted else { continue }
             usedTemplate.insert(bestTemplateIndex)
 
             let templateStroke = template[bestTemplateIndex]
-            let templatePts = strokeTemplatePoints(templateStroke)
-            let (templateStart, templateEnd) = strokeEndpoints(from: templatePts)
-            let expectedDir = StrokeMetrics.direction(from: templateStart, to: templateEnd)
-            let angleDiff = StrokeMetrics.angleDifference(userStroke.direction, expectedDir)
+            let angleDiff = StrokeMetrics.angleDifference(
+                userStroke.direction,
+                templateStroke.expectedDirection
+            )
 
             pairs.append(
                 StrokePair(
                     userIndex: userIndex,
                     templateIndex: bestTemplateIndex,
-                    positionScore: bestIoU * 100,
+                    pathScore: bestMatch.quality,
                     directionScore: max(0, 100 - angleDiff)
                 )
             )
         }
 
-        guard !pairs.isEmpty else { return MatchScores() }
-
-        let positionScore = pairs.map(\.positionScore).reduce(0, +) / Double(pairs.count)
-        let directionScore = pairs.map(\.directionScore).reduce(0, +) / Double(pairs.count)
-        let orderScore = orderScore(from: pairs, userCount: user.count, templateCount: template.count)
-
-        return MatchScores(
-            orderScore: orderScore,
-            directionScore: directionScore,
-            positionScore: positionScore
-        )
+        return MatchResult(pairs: pairs)
     }
 
     private func orderScore(from pairs: [StrokePair], userCount: Int, templateCount: Int) -> Double {
@@ -201,10 +289,6 @@ final class JudgeEngine {
         let sequenceScore = Double(inOrder) / Double(sorted.count - 1) * 100
         let coverageScore = 100 * Double(pairs.count) / Double(templateCount)
         return sequenceScore * 0.5 + coverageScore * 0.5
-    }
-
-    private func strokeTemplatePoints(_ stroke: CharacterTemplate.StrokeTemplate) -> [CGPoint] {
-        stroke.points.map { CGPoint(x: $0[0], y: $0[1]) }
     }
 
     private func strokeEndpoints(from points: [CGPoint]) -> (CGPoint, CGPoint) {

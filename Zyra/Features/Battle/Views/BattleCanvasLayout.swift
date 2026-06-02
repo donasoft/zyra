@@ -139,6 +139,43 @@ enum BattleCanvasLayout {
         writingPanelSize(forScreenWidth: screenWidth).width * writingParchmentNorm.minX
     }
 
+    // MARK: - 居中田字格（相对 battle_bg_writing_panel 整图 0~1，非羊皮纸子矩形）
+    /// 由截图校准：格在 tan 羊皮纸中央，不含底部「横平/居中」按钮条。
+    static let writingPanelTianZiGridNorm = CGRect(x: 0.405, y: 0.080, width: 0.188, height: 0.610)
+
+    static func writingPanelFrame(screenWidth: CGFloat, screenHeight: CGFloat) -> CGRect {
+        let size = writingPanelSize(forScreenWidth: screenWidth)
+        let center = writingPanelCenter(screenWidth: screenWidth, screenHeight: screenHeight)
+        return CGRect(
+            x: center.x - size.width / 2,
+            y: center.y - size.height / 2,
+            width: size.width,
+            height: size.height
+        )
+    }
+
+    static func writingTianZiGridFrame(screenWidth: CGFloat, screenHeight: CGFloat) -> CGRect {
+        let panel = writingPanelFrame(screenWidth: screenWidth, screenHeight: screenHeight)
+        let grid = writingPanelTianZiGridNorm
+        return CGRect(
+            x: panel.minX + grid.minX * panel.width,
+            y: panel.minY + grid.minY * panel.height,
+            width: grid.width * panel.width,
+            height: grid.height * panel.height
+        )
+    }
+
+    static func writingTianZiGridCenter(screenWidth: CGFloat, screenHeight: CGFloat) -> CGPoint {
+        let frame = writingTianZiGridFrame(screenWidth: screenWidth, screenHeight: screenHeight)
+        return CGPoint(x: frame.midX, y: frame.midY)
+    }
+
+    // MARK: - 书写判定（PencilCanvas = 田字格，整格 0~1 为有效区）
+    static let writingCanvasInkRegion = CGRect(x: 0, y: 0, width: 1, height: 1)
+    static let writingCanvasMinInkWidthFraction: CGFloat = 0.10
+    static let writingCanvasMinInkHeightFraction: CGFloat = 0.10
+    static let writingCanvasMinInsideFraction: CGFloat = 0.82
+
     // 设计稿 1024 坐标（GameCanvas 内 HUD / 特效仍用此套）
     static var writingPanelSize: CGSize {
         writingPanelSize(forScreenWidth: width)

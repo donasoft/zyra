@@ -19,6 +19,7 @@
 		3EBACB8BD7704311B4DE23CE /* BossEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6868C0370864AF4A48435A2 /* BossEngine.swift */; };
 		46B23A7A3824455C8BF082F3 /* PlayerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224B441B83264A42975363D0 /* PlayerState.swift */; };
 		4A6F3B1525D04EC8AA66C5BB /* PencilCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36009139F027415C871620A0 /* PencilCanvasView.swift */; };
+		PCHNDL001A2436589012345 /* PencilCanvasHandle.swift in Sources */ = {isa = PBXBuildFile; fileRef = PCHNDL002A2436589012345 /* PencilCanvasHandle.swift */; };
 		51465C4DD3144664BE1EBB20 /* BattleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B03276C6C6642CC823C3757 /* BattleEngine.swift */; };
 		5303C83A840C4298B90C2EE4 /* EffectPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86117CD00C14672940A250C /* EffectPlayer.swift */; };
 		5355F92FFBE44E328FCBF27D /* CharacterTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DBF642F2AE49F986FD91D0 /* CharacterTemplate.swift */; };
@@ -32,8 +33,9 @@
 		8CF44047CC6445C0A39E9B9D /* sfx_victory.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 26E4547CC8BF4E63AC59D588 /* sfx_victory.m4a */; };
 		902D206161A84F79B52626D5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 122E3D18A1A7449F943FA60A /* Assets.xcassets */; };
 		917FC8C3CD8F4CF2A2F8C175 /* GeometryNormalize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */; };
+		J1U2D3G4E5678901234567 /* JudgeCalibration.swift in Sources */ = {isa = PBXBuildFile; fileRef = J1U2D3G4E5678901234568 /* JudgeCalibration.swift */; };
 		96367C133D4545AF8F282C74 /* sfx_combo.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 58EFCA6D268E44F6BFEA4B42 /* sfx_combo.m4a */; };
-		9651E3CF82B3473B82162C0B /* CharacterTemplates.json in Resources */ = {isa = PBXBuildFile; fileRef = 08260A99EB864B5DB9208F75 /* CharacterTemplates.json */; };
+		CTPLFOLD002A243658901234 /* CharacterTemplates in Resources */ = {isa = PBXBuildFile; fileRef = CTPLFOLD001A243658901234 /* CharacterTemplates */; };
 		9C0A5CCB74634C1DA2F8ADC5 /* sfx_submit.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F0AC2832581B4B6C904D0AD6 /* sfx_submit.m4a */; };
 		B9FAB25F0AF24DB89AA2C54D /* sfx_defeat.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4B117814CDB44E72A0408F8B /* sfx_defeat.m4a */; };
 		C54E1B091F8A4267B644C986 /* sfx_button.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 813873E776B045888A963761 /* sfx_button.m4a */; };
@@ -96,7 +98,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		08260A99EB864B5DB9208F75 /* CharacterTemplates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CharacterTemplates.json; sourceTree = "<group>"; };
+		CTPLFOLD001A243658901234 /* CharacterTemplates */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CharacterTemplates; sourceTree = "<group>"; };
 		122E3D18A1A7449F943FA60A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		224B441B83264A42975363D0 /* PlayerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerState.swift; path = Core/Models/PlayerState.swift; sourceTree = "<group>"; };
 		26E4547CC8BF4E63AC59D588 /* sfx_victory.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_victory.m4a; sourceTree = "<group>"; };
@@ -104,8 +106,10 @@
 		2A529D5381244C82BB0B4F85 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeView.swift; path = Features/Home/HomeView.swift; sourceTree = "<group>"; };
 		2B03276C6C6642CC823C3757 /* BattleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleEngine.swift; path = Engine/BattleEngine.swift; sourceTree = "<group>"; };
 		36009139F027415C871620A0 /* PencilCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PencilCanvasView.swift; path = Features/Battle/Views/PencilCanvasView.swift; sourceTree = "<group>"; };
+		PCHNDL002A2436589012345 /* PencilCanvasHandle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PencilCanvasHandle.swift; path = Features/Battle/Views/PencilCanvasHandle.swift; sourceTree = "<group>"; };
 		372DD3E48BCE412FA28BD430 /* BattleSequences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleSequences.swift; path = Features/Battle/Effects/BattleSequences.swift; sourceTree = "<group>"; };
 		3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GeometryNormalize.swift; path = Core/Utils/GeometryNormalize.swift; sourceTree = "<group>"; };
+		J1U2D3G4E5678901234568 /* JudgeCalibration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JudgeCalibration.swift; path = Core/Utils/JudgeCalibration.swift; sourceTree = "<group>"; };
 		40DBF642F2AE49F986FD91D0 /* CharacterTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CharacterTemplate.swift; path = Core/Models/CharacterTemplate.swift; sourceTree = "<group>"; };
 		45A3D794FAE246C8BF14B126 /* ComboEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComboEngine.swift; path = Engine/ComboEngine.swift; sourceTree = "<group>"; };
 		4A8E1E9137A241289FAA6790 /* BossState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossState.swift; path = Core/Models/BossState.swift; sourceTree = "<group>"; };
@@ -202,7 +206,7 @@
 				681388DC27C84570B7601BBA /* CharacterSet.json */,
 				C3ABE2D28F934890BF479340 /* Audio */,
 				E1F2436589012345678901 /* Video */,
-				08260A99EB864B5DB9208F75 /* CharacterTemplates.json */,
+				CTPLFOLD001A243658901234 /* CharacterTemplates */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -225,6 +229,7 @@
 				50DFA450740F47F68EF4258C /* Grade.swift */,
 				224B441B83264A42975363D0 /* PlayerState.swift */,
 				3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */,
+				J1U2D3G4E5678901234568 /* JudgeCalibration.swift */,
 				6D2E9F803B154C7F92485031 /* ZyraTypography.swift */,
 				B3A49697809123456789AB /* ZyraFontLoader.swift */,
 				F44F1DC166744BAFABF6124C /* AudioManager.swift */,
@@ -266,6 +271,7 @@
 				6F08408578B148A6A1592FED /* VictoryView.swift */,
 				D101FCE951E84564BA604D25 /* DefeatView.swift */,
 				36009139F027415C871620A0 /* PencilCanvasView.swift */,
+				PCHNDL002A2436589012345 /* PencilCanvasHandle.swift */,
 				2A529D5381244C82BB0B4F85 /* HomeView.swift */,
 				D0E1F243658901234567890 /* LoopingVideoBackgroundView.swift */,
 				127AC2C4D0784CA79E805A01 /* Resources */,
@@ -431,7 +437,7 @@
 				9C0A5CCB74634C1DA2F8ADC5 /* sfx_submit.m4a in Resources */,
 				CECD4922E3A24B25B55E4361 /* sfx_super.m4a in Resources */,
 				8CF44047CC6445C0A39E9B9D /* sfx_victory.m4a in Resources */,
-				9651E3CF82B3473B82162C0B /* CharacterTemplates.json in Resources */,
+				CTPLFOLD002A243658901234 /* CharacterTemplates in Resources */,
 				A7B8C9D0E1F2436589012345 /* home.mp4 in Resources */,
 				F2B3C4D5E6478990AB123457 /* battle_bg.mp4 in Resources */,
 				A3B4C5D6E7F890123456789 /* super_kill.mp4 in Resources */,
@@ -467,6 +473,7 @@
 				C4B5A697809123456789AB /* ZyraFontLoader.swift in Sources */,
 				DB5CBF5A7D0045F0BF66ACDE /* AudioManager.swift in Sources */,
 				917FC8C3CD8F4CF2A2F8C175 /* GeometryNormalize.swift in Sources */,
+				J1U2D3G4E5678901234567 /* JudgeCalibration.swift in Sources */,
 				51465C4DD3144664BE1EBB20 /* BattleEngine.swift in Sources */,
 				3EBACB8BD7704311B4DE23CE /* BossEngine.swift in Sources */,
 				85DC13DD93824C68AADCBC8A /* CharacterPool.swift in Sources */,
@@ -505,6 +512,7 @@
 				0CD53881E69D4C17BA2F37F1 /* BattleScene.swift in Sources */,
 				0A5CCBABD97E471189ADE2B4 /* BattleSceneView.swift in Sources */,
 				4A6F3B1525D04EC8AA66C5BB /* PencilCanvasView.swift in Sources */,
+				PCHNDL001A2436589012345 /* PencilCanvasHandle.swift in Sources */,
 				F56D886423B6440789AD3D7E /* HomeView.swift in Sources */,
 				C9D0E1F2436589012345678 /* LoopingVideoBackgroundView.swift in Sources */,
 			);

@@ -10,12 +10,19 @@ final class BattleViewModel: ObservableObject {
     @Published var phase: BattlePhase = .playing
     @Published var uiState: BattleUIState = .normalWriting
     @Published var feedbackText = "写得越好，伤害越高！"
-    @Published var canvasDrawing = PKDrawing()
     @Published var canvasSize: CGSize = .zero
+    /// 跟笔阶段不绑定 SwiftUI；提交/判字时从此读取 PKDrawing。
+    let pencilCanvasHandle = PencilCanvasHandle()
+    /// 每次回到书写态递增，强制重建 PencilCanvas（避免 MISS 演出后触摸失效）。
+    @Published private(set) var writingCanvasSessionID = 0
+    /// 清除笔迹时递增，驱动 PencilCanvas 清空（与 sessionID 分离，避免整视图重建）。
+    @Published private(set) var writingClearGeneration = 0
     @Published var inputLocked = false
     @Published var showSuperBanner = false
     @Published var superBannerTitle = ""
     @Published var showSubmitHint = true
+    /// 提交后调试得分提示，约 2 秒后自动消失
+    @Published var debugScoreToast: String?
     @Published var pendingMissPlayerDamage = 0
     @Published var showMissPlayerDamageFX = false
     @Published var missPlayerDamageAmount = 0
@@ -43,6 +50,7 @@ final class BattleViewModel: ObservableObject {
     private let characterPool: CharacterPool
     private let judgeEngine = JudgeEngine()
     private let bossEngine = BossEngine()
+    private var debugScoreToastWorkItem: DispatchWorkItem?
 
     init(characterPool: CharacterPool? = CharacterPool()) {
         self.characterPool = characterPool ?? CharacterPool(characters: ["一", "山", "大"])
@@ -55,6 +63,10 @@ final class BattleViewModel: ObservableObject {
         uiState = .normalWriting
         feedbackText = "写得越好，伤害越高！"
         inputLocked = false
+        pencilCanvasHandle.clear()
+        debugScoreToast = nil
+        debugScoreToastWorkItem?.cancel()
+        writingCanvasSessionID += 1
         pendingMissPlayerDamage = 0
         showMissPlayerDamageFX = false
         missPlayerDamageAmount = 0
@@ -83,24 +95,86 @@ final class BattleViewModel: ObservableObject {
         }
     }
 
+    func clearWriting() {
+        guard phase == .playing, !inputLocked else { return }
+        pencilCanvasHandle.clear()
+        writingClearGeneration += 1
+    }
+
     func submitWriting() {
         guard phase == .playing, !inputLocked else { return }
         AudioManager.shared.ensurePlaybackActive()
 
+        let liveDrawing = pencilCanvasHandle.drawing
         let effectiveSize = effectiveCanvasSize
-        let strokes = judgeEngine.strokes(from: canvasDrawing, canvasSize: effectiveSize)
-        guard !strokes.isEmpty else { return }
+        let leniency = judgeEngine.inputLeniency(from: liveDrawing)
+        let character = currentCharacter
+        let prepared = CharacterTemplateStore.shared.prepared(for: character)
+        let templateRegion = prepared.flatMap { GeometryNormalize.templateRegionRect(from: $0.template.regions) }
+        let strokes = judgeEngine.strokes(
+            from: liveDrawing,
+            canvasSize: effectiveSize,
+            templateRegion: templateRegion
+        )
+        if strokes.isEmpty {
+            let templateCount = prepared?.template.strokes.count ?? 0
+            let templateNote = prepared == nil ? "字模未加载" : "字模已加载"
+            presentDebugScoreToast(
+                score: 0,
+                grade: .miss,
+                userStrokeCount: 0,
+                templateStrokeCount: templateCount,
+                extra: "未识别有效笔画，\(templateNote)"
+            )
+            return
+        }
 
         inputLocked = true
         AudioManager.shared.playSFX(.submit)
-        let (grade, _) = judgeEngine.evaluate(strokes: strokes, character: currentCharacter)
-        canvasDrawing = PKDrawing()
+        pencilCanvasHandle.clear()
+        writingClearGeneration += 1
 
-        if grade == .miss {
-            applyMissBossAttack()
-        } else {
-            applyGradeFeedback(grade: grade)
+        let templateStrokeCount = prepared?.template.strokes.count ?? 0
+        let templateNote = prepared == nil ? "字模未加载" : "字模已加载"
+
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self else { return }
+            let (grade, score) = self.judgeEngine.evaluate(
+                strokes: strokes,
+                character: character,
+                leniency: leniency
+            )
+            DispatchQueue.main.async {
+                self.presentDebugScoreToast(
+                    score: score,
+                    grade: grade,
+                    userStrokeCount: strokes.count,
+                    templateStrokeCount: templateStrokeCount,
+                    extra: templateNote
+                )
+                if grade == .miss {
+                    self.applyMissBossAttack()
+                } else {
+                    self.applyGradeFeedback(grade: grade)
+                }
+            }
         }
+    }
+
+    private func presentDebugScoreToast(
+        score: Int,
+        grade: Grade,
+        userStrokeCount: Int,
+        templateStrokeCount: Int,
+        extra: String
+    ) {
+        debugScoreToastWorkItem?.cancel()
+        debugScoreToast = "本次书写得分：\(score)！等级：\(grade.debugLabel)（笔画 \(userStrokeCount)/模板 \(templateStrokeCount)，\(extra)）"
+        let work = DispatchWorkItem { [weak self] in
+            self?.debugScoreToast = nil
+        }
+        debugScoreToastWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
     }
 
     func triggerSuperMove() {
@@ -216,6 +290,8 @@ final class BattleViewModel: ObservableObject {
             if self.phase == .playing {
                 self.restoreWritingState()
                 self.pickNextCharacter()
+            } else {
+                self.inputLocked = false
             }
         }
     }
@@ -288,10 +364,14 @@ final class BattleViewModel: ObservableObject {
         uiState = player.isSuperReady ? .superReady : .normalWriting
         feedbackText = "写得越好，伤害越高！"
         inputLocked = false
+        pencilCanvasHandle.clear()
+        writingClearGeneration += 1
+        writingCanvasSessionID += 1
     }
 
     private func pickNextCharacter() {
         currentCharacter = characterPool.nextCharacter()
+        CharacterTemplateStore.shared.prefetch(character: currentCharacter)
     }
 
     private func checkEnd() {

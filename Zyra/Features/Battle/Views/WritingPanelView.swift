@@ -31,12 +31,15 @@ struct WritingPanelControlsView: View {
     @ObservedObject var viewModel: BattleViewModel
     let screenSize: CGSize
 
-    private var canvasDrawingSize: CGSize {
-        let parchment = BattleCanvasLayout.writingParchmentSize(forScreenWidth: screenSize.width)
-        return CGSize(
-            width: parchment.width * 0.92,
-            height: parchment.height * 0.72
+    private var tianZiWritingGridFrame: CGRect {
+        BattleCanvasLayout.writingTianZiGridFrame(
+            screenWidth: screenSize.width,
+            screenHeight: screenSize.height
         )
+    }
+
+    private var canvasDrawingSize: CGSize {
+        tianZiWritingGridFrame.size
     }
 
     private var ghostCharFrame: CGRect {
@@ -67,26 +70,37 @@ struct WritingPanelControlsView: View {
                 .position(x: tianZiGridCenter.x, y: tianZiGridCenter.y)
 
             PencilCanvasView(
-                drawing: $viewModel.canvasDrawing,
-                canvasSize: canvasDrawingSize,
-                onDrawingChanged: {
-                    viewModel.showSubmitHint = true
-                    AudioManager.shared.ensurePlaybackActive()
-                }
+                handle: viewModel.pencilCanvasHandle,
+                clearGeneration: viewModel.writingClearGeneration
             )
+            .id(viewModel.writingCanvasSessionID)
             .frame(width: canvasDrawingSize.width, height: canvasDrawingSize.height)
-            .position(parchmentCenter)
+            .position(x: tianZiWritingGridFrame.midX, y: tianZiWritingGridFrame.midY)
+
+            tianZiWritingGuide
+                .position(x: tianZiWritingGridFrame.midX, y: tianZiWritingGridFrame.midY)
 
             submitButton
                 .position(submitButtonCenter)
                 .zIndex(10)
+
+            clearWritingButton
+                .position(clearButtonCenter)
+                .zIndex(20)
         }
         .frame(width: screenSize.width, height: screenSize.height)
         .onAppear { viewModel.updateCanvasSize(canvasDrawingSize) }
+        .onChange(of: screenSize) { _ in
+            viewModel.updateCanvasSize(canvasDrawingSize)
+        }
         .onChange(of: viewModel.currentCharacter) { _ in
             viewModel.updateCanvasSize(canvasDrawingSize)
         }
-        .disabled(viewModel.inputLocked)
+    }
+
+    /// 居中书写区：灰色虚线外框 + 十字虚线（无白底）
+    private var tianZiWritingGuide: some View {
+        WritingTianZiGuideView(size: canvasDrawingSize)
     }
 
     private var ghostReferenceCell: some View {
@@ -104,11 +118,37 @@ struct WritingPanelControlsView: View {
         .allowsHitTesting(false)
     }
 
-    private var parchmentCenter: CGPoint {
-        BattleCanvasLayout.writingParchmentCenter(
-            screenWidth: screenSize.width,
-            screenHeight: screenSize.height
+    private var clearLinkHeight: CGFloat {
+        max(28, min(canvasDrawingSize.width, canvasDrawingSize.height) * 0.14)
+    }
+
+    /// 田字格右下角外侧；1 身位 = clearLinkHeight（按钮高度）
+    private var clearButtonCenter: CGPoint {
+        let grid = tianZiWritingGridFrame
+        let gap = max(6, clearLinkHeight * 0.12)
+        return CGPoint(
+            x: grid.maxX + gap + clearLinkHeight * 0.55,
+            y: grid.maxY + gap - clearLinkHeight * 0.35
         )
+    }
+
+    private var clearWritingButton: some View {
+        Button(action: {
+            AudioManager.shared.playSFX(.button, volume: 0.45)
+            viewModel.clearWriting()
+        }) {
+            Text("清除")
+                .font(.system(size: max(13, clearLinkHeight * 0.46), weight: .medium))
+                .foregroundColor(Color(white: 0.42))
+                .underline(color: Color(white: 0.42).opacity(0.85))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PlainButtonStyle())
+        .disabled(viewModel.inputLocked)
+        .opacity(viewModel.inputLocked ? 0.45 : 1)
+        .accessibilityLabel("清除")
     }
 
     private var submitButtonCenter: CGPoint {
@@ -152,7 +192,7 @@ struct WritingPanelControlsView: View {
     }
 }
 
-/// 左侧示范字下方虚线田字格参照
+/// 左侧示范字田字格（虚线参照）
 private struct TianZiGridView: View {
     let side: CGFloat
     var lineColor: Color = .white.opacity(0.38)
@@ -181,6 +221,51 @@ private struct TianZiGridView: View {
             context.stroke(crossV, with: .color(lineColor), style: stroke)
         }
         .frame(width: side, height: side)
+        .allowsHitTesting(false)
+    }
+}
+
+/// 居中田字格虚线 overlay（透明底：外框虚线 + 十字虚线，叠在笔迹之上）
+private struct WritingTianZiGuideView: View {
+    let size: CGSize
+
+    private var lineWidth: CGFloat {
+        max(1.5, min(size.width, size.height) * 0.012)
+    }
+
+    private var borderLineWidth: CGFloat {
+        max(2, min(size.width, size.height) * 0.014)
+    }
+
+    private var dash: [CGFloat] {
+        let segment = max(5, min(size.width, size.height) * 0.026)
+        return [segment, segment * 0.72]
+    }
+
+    var body: some View {
+        Canvas { context, canvasSize in
+            var stroke = StrokeStyle(lineWidth: lineWidth, dash: dash)
+            stroke.lineCap = .round
+            let lineColor = Color.gray.opacity(0.42)
+
+            var crossH = Path()
+            crossH.move(to: CGPoint(x: 0, y: canvasSize.height / 2))
+            crossH.addLine(to: CGPoint(x: canvasSize.width, y: canvasSize.height / 2))
+            context.stroke(crossH, with: .color(lineColor), style: stroke)
+
+            var crossV = Path()
+            crossV.move(to: CGPoint(x: canvasSize.width / 2, y: 0))
+            crossV.addLine(to: CGPoint(x: canvasSize.width / 2, y: canvasSize.height))
+            context.stroke(crossV, with: .color(lineColor), style: stroke)
+        }
+        .overlay(
+            Rectangle()
+                .stroke(
+                    Color.gray.opacity(0.52),
+                    style: StrokeStyle(lineWidth: borderLineWidth, lineCap: .round, dash: dash)
+                )
+        )
+        .frame(width: size.width, height: size.height)
         .allowsHitTesting(false)
     }
 }

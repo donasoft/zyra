@@ -1,100 +1,227 @@
+import CoreGraphics
 import Foundation
 
-/// 全局字模缓存：只解析一次 CharacterTemplates.json，避免进战斗时主线程卡顿。
+/// 判字用预处理模板：加载时一次性重采样，提交时不再重复计算。
+struct PreparedCharacterTemplate {
+    let template: CharacterTemplate
+    let strokePoints: [[CGPoint]]
+    let resampledStrokes: [[CGPoint]]
+
+    init(template: CharacterTemplate) {
+        self.template = template
+        self.strokePoints = template.strokes.map { stroke in
+            stroke.points.map { CGPoint(x: $0[0], y: $0[1]) }
+        }
+        self.resampledStrokes = strokePoints.map {
+            StrokeMetrics.resamplePolyline($0, count: StrokeMetrics.MatchThresholds.resampleCount)
+        }
+    }
+}
+
+/// 按字懒加载字模：提交时只读当前字 ~几 KB。
 final class CharacterTemplateStore {
     static let shared = CharacterTemplateStore()
 
+    static let didFinishLoadingNotification = Notification.Name("CharacterTemplateStoreDidFinishLoading")
+
     private let lock = NSLock()
-    private var templates: [String: CharacterTemplate] = [:]
-    private var isLoaded = false
-    private var isLoading = false
+    private var preparedCache: [String: PreparedCharacterTemplate] = [:]
+    private var cacheOrder: [String] = []
+    private var manifest: Set<String>?
+    private var isManifestLoading = false
+    private static var monolithicCache: [String: CharacterTemplate]?
+    private static let monolithicLock = NSLock()
+
+    private let maxPreparedCacheCount = 24
 
     private init() {}
+
+    var isReady: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return manifest != nil
+    }
 
     var loadedCount: Int {
         lock.lock()
         defer { lock.unlock() }
-        return templates.count
+        return manifest?.count ?? preparedCache.count
     }
 
     func template(for character: String) -> CharacterTemplate? {
+        prepared(for: character)?.template
+    }
+
+    func prepared(for character: String) -> PreparedCharacterTemplate? {
         lock.lock()
-        defer { lock.unlock() }
-        return templates[character]
+        if let cached = preparedCache[character] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        guard let raw = Self.loadCharacterFromBundle(character) else { return nil }
+        let prepared = PreparedCharacterTemplate(template: raw)
+
+        lock.lock()
+        preparedCache[character] = prepared
+        cacheOrder.removeAll { $0 == character }
+        cacheOrder.append(character)
+        while cacheOrder.count > maxPreparedCacheCount {
+            let evicted = cacheOrder.removeFirst()
+            preparedCache.removeValue(forKey: evicted)
+        }
+        lock.unlock()
+        return prepared
     }
 
-    /// 首页 / App 启动时后台预热。
     func preloadIfNeeded() {
-        startLoading(async: true)
+        loadManifest(async: true)
     }
 
-    /// 判字或字库过滤前确保已加载。
     func ensureReady() {
-        startLoading(async: false)
+        ensureLoaded()
+    }
+
+    func ensureLoaded() {
+        loadManifest(async: !Thread.isMainThread)
+    }
+
+    func prefetch(character: String) {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            _ = self?.prepared(for: character)
+        }
     }
 
     func filterCharacters(_ characters: [String]) -> [String] {
-        ensureReady()
-        lock.lock()
-        defer { lock.unlock() }
-        return characters.filter { char in
-            guard let tpl = templates[char] else { return false }
-            return !tpl.strokes.isEmpty
-        }
+        let available = manifestSet()
+        guard !available.isEmpty else { return characters }
+        return characters.filter { available.contains($0) }
     }
 
-    private func startLoading(async: Bool) {
+    private func manifestSet() -> Set<String> {
         lock.lock()
-        if isLoaded {
+        if let manifest {
+            lock.unlock()
+            return manifest
+        }
+        lock.unlock()
+        loadManifest(async: false)
+        lock.lock()
+        defer { lock.unlock() }
+        return manifest ?? []
+    }
+
+    private func loadManifest(async: Bool) {
+        lock.lock()
+        if manifest != nil {
             lock.unlock()
             return
         }
-        if isLoading {
+        if isManifestLoading {
             lock.unlock()
-            if !async {
-                waitUntilLoaded()
+            if !async, !Thread.isMainThread {
+                waitForManifestOnBackground()
             }
             return
         }
-        isLoading = true
+        isManifestLoading = true
         lock.unlock()
 
         let work = { [weak self] in
             guard let self else { return }
-            let loaded = Self.loadFromBundle()
+            let loaded = Self.loadManifestFromBundle()
             self.lock.lock()
-            self.templates = loaded
-            self.isLoaded = true
-            self.isLoading = false
+            self.manifest = loaded
+            self.isManifestLoading = false
             self.lock.unlock()
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: Self.didFinishLoadingNotification, object: nil)
+            }
         }
 
         if async {
-            DispatchQueue.global(qos: .userInitiated).async(execute: work)
+            DispatchQueue.global(qos: .utility).async(execute: work)
         } else if Thread.isMainThread {
-            DispatchQueue.global(qos: .userInitiated).async(execute: work)
-            waitUntilLoaded()
+            DispatchQueue.global(qos: .utility).async(execute: work)
         } else {
             work()
         }
     }
 
-    private func waitUntilLoaded() {
+    private func waitForManifestOnBackground() {
+        assert(!Thread.isMainThread)
         while true {
             lock.lock()
-            let done = isLoaded
+            let done = manifest != nil
             lock.unlock()
             if done { return }
             Thread.sleep(forTimeInterval: 0.005)
         }
     }
 
-    private static func loadFromBundle() -> [String: CharacterTemplate] {
+    private static func loadManifestFromBundle() -> Set<String> {
+        if let url = bundleURL(resource: "manifest", ext: "json"),
+           let data = try? Data(contentsOf: url),
+           let chars = try? JSONDecoder().decode([String].self, from: data) {
+            return Set(chars)
+        }
+        return Set(loadMonolithicCache().keys)
+    }
+
+    private static func loadCharacterFromBundle(_ character: String) -> CharacterTemplate? {
+        guard character.count == 1, let scalar = character.unicodeScalars.first else { return nil }
+        let hexUpper = String(format: "%X", scalar.value)
+        let hexLower = hexUpper.lowercased()
+
+        for hex in [hexUpper, hexLower] {
+            if let url = bundleURL(resource: hex, ext: "json"),
+               let data = try? Data(contentsOf: url),
+               let decoded = try? JSONDecoder().decode(CharacterTemplate.self, from: data) {
+                return decoded
+            }
+        }
+
+        return loadMonolithicCache()[character]
+    }
+
+    private static func loadMonolithicCache() -> [String: CharacterTemplate] {
+        monolithicLock.lock()
+        if let monolithicCache {
+            monolithicLock.unlock()
+            return monolithicCache
+        }
+        monolithicLock.unlock()
+
         guard let url = Bundle.main.url(forResource: "CharacterTemplates", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode([String: CharacterTemplate].self, from: data) else {
+            monolithicLock.lock()
+            monolithicCache = [:]
+            monolithicLock.unlock()
             return [:]
         }
+
+        monolithicLock.lock()
+        monolithicCache = decoded
+        monolithicLock.unlock()
         return decoded
+    }
+
+    private static func bundleURL(resource: String, ext: String) -> URL? {
+        if let url = Bundle.main.url(
+            forResource: resource,
+            withExtension: ext,
+            subdirectory: "CharacterTemplates"
+        ) {
+            return url
+        }
+        if let base = Bundle.main.resourceURL?.appendingPathComponent("CharacterTemplates", isDirectory: true) {
+            let direct = base.appendingPathComponent("\(resource).\(ext)")
+            if FileManager.default.fileExists(atPath: direct.path) {
+                return direct
+            }
+        }
+        return Bundle.main.url(forResource: resource, withExtension: ext)
     }
 }

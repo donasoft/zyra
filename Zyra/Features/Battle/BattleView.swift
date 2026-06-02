@@ -95,12 +95,9 @@ struct BattleView: View {
                             isSuperReady: viewModel.player.isSuperReady,
                             onSuperTap: { viewModel.triggerSuperMove() }
                         )
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .allowsHitTesting(true)
 
                         WritingPanelControlsView(viewModel: viewModel, screenSize: geo.size)
                             .frame(width: geo.size.width, height: geo.size.height)
-                            .allowsHitTesting(true)
                     }
 
                     if viewModel.uiState == .missBossAttack,
@@ -128,6 +125,13 @@ struct BattleView: View {
                         MissBossRecoverView()
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
+                            .allowsHitTesting(false)
+                    }
+
+                    if let debugToast = viewModel.debugScoreToast {
+                        JudgeDebugScoreToastView(message: debugToast, screenSize: geo.size)
+                            .transition(.opacity)
+                            .zIndex(200)
                             .allowsHitTesting(false)
                     }
                 } else if viewModel.phase == .victory {
@@ -168,5 +172,37 @@ struct BattleView: View {
     private func exitHome() {
         viewModel.stopBattle()
         onExit()
+    }
+}
+
+/// 提交后短暂显示的判字调试信息
+private struct JudgeDebugScoreToastView: View {
+    let message: String
+    let screenSize: CGSize
+
+    var body: some View {
+        Text(message)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundColor(.white)
+            .multilineTextAlignment(.center)
+            .lineSpacing(3)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.black.opacity(0.78))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color.white.opacity(0.22), lineWidth: 1)
+            )
+            .frame(maxWidth: min(screenSize.width * 0.82, 520))
+            .position(
+                x: screenSize.width / 2,
+                y: BattleCanvasLayout.writingTianZiGridCenter(
+                    screenWidth: screenSize.width,
+                    screenHeight: screenSize.height
+                ).y - 56
+            )
     }
 }

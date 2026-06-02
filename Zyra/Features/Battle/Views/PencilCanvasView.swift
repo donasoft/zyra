@@ -3,27 +3,36 @@ import SwiftUI
 import UIKit
 
 struct PencilCanvasView: UIViewRepresentable {
-    @Binding var drawing: PKDrawing
-    var canvasSize: CGSize = .zero
-    var onDrawingChanged: (() -> Void)?
+    var handle: PencilCanvasHandle
+    var clearGeneration: Int = 0
 
-    private static let inkColor = UIColor.black
+    /// 固定 sRGB 黑，避免深色模式 / 透明合成把笔迹渲成浅色。
+    private static let inkColor = UIColor(red: 0, green: 0, blue: 0, alpha: 1)
+    #if targetEnvironment(simulator)
     private static let inkWidth: CGFloat = 24
+    #else
+    /// iPad + Apple Pencil：黑色墨迹，比原先加粗一号（20 → 22）
+    private static let inkWidth: CGFloat = 22
+    #endif
 
     func makeUIView(context: Context) -> PKCanvasView {
         let canvas = PKCanvasView()
         canvas.drawingPolicy = .anyInput
         canvas.backgroundColor = .clear
         canvas.isOpaque = false
+        canvas.overrideUserInterfaceStyle = .light
         canvas.delegate = context.coordinator
         Self.applyInkTool(to: canvas)
+        handle.canvasView = canvas
+        context.coordinator.appliedClearGeneration = clearGeneration
         return canvas
     }
 
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
-        Self.applyInkTool(to: uiView)
-        if uiView.drawing != drawing {
-            uiView.drawing = drawing
+        handle.canvasView = uiView
+        if context.coordinator.appliedClearGeneration != clearGeneration {
+            uiView.drawing = PKDrawing()
+            context.coordinator.appliedClearGeneration = clearGeneration
         }
     }
 
@@ -32,20 +41,14 @@ struct PencilCanvasView: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(parent: self)
+        Coordinator()
     }
 
     final class Coordinator: NSObject, PKCanvasViewDelegate {
-        var parent: PencilCanvasView
+        var appliedClearGeneration = 0
 
-        init(parent: PencilCanvasView) {
-            self.parent = parent
-        }
-
-        func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+        func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
             PencilCanvasView.applyInkTool(to: canvasView)
-            parent.drawing = canvasView.drawing
-            parent.onDrawingChanged?()
         }
     }
 }
