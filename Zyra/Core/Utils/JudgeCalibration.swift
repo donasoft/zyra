@@ -7,9 +7,9 @@ enum JudgeCalibration {
     /// 模拟器鼠标
     static let simulatorLeniency: CGFloat = 1.0
     /// Apple Pencil 初代 + iPadOS 15.x
-    static let legacyPencilLeniency: CGFloat = 1.45
+    static let legacyPencilLeniency: CGFloat = 1.58
     /// 纯手指兜底
-    static let fingerLeniency: CGFloat = 1.55
+    static let fingerLeniency: CGFloat = 1.68
 
     /// 初代 Pencil 在 15.x 上 force 偏低，阈值低于新版
     static let pencilForceThreshold: CGFloat = 0.02

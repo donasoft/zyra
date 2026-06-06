@@ -79,6 +79,8 @@
 		3F50A58BF19E41B7846D9016 /* ComboBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86FDA747B004706817646E5 /* ComboBadgeView.swift */; };
 		FF9D099718E44848B3525CD8 /* EnergyRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C628E4F0C8B4195BB575B4C /* EnergyRingView.swift */; };
 		8BF30D259F77490F95D1C728 /* WritingPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 145B6F59FB3B404A944B6E41 /* WritingPanelView.swift */; };
+		WRTHST001A2436589012345 /* WritingHistorySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRTHST002A2436589012345 /* WritingHistorySheetView.swift */; };
+		WRTSUB001A24365890123456 /* WritingSubmissionRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = WRTSUB002A24365890123456 /* WritingSubmissionRecord.swift */; };
 		28FAFFC4D5FD44F4974E90B5 /* DamageVignetteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E662ABD69874950B3B6560C /* DamageVignetteView.swift */; };
 		EBD3CC7157634297B5365BC4 /* VictoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F08408578B148A6A1592FED /* VictoryView.swift */; };
 		EAD89D6419364554AEF60DC9 /* DefeatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D101FCE951E84564BA604D25 /* DefeatView.swift */; };
@@ -115,6 +117,7 @@
 		4A8E1E9137A241289FAA6790 /* BossState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BossState.swift; path = Core/Models/BossState.swift; sourceTree = "<group>"; };
 		4B117814CDB44E72A0408F8B /* sfx_defeat.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_defeat.m4a; sourceTree = "<group>"; };
 		50DFA450740F47F68EF4258C /* Grade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Grade.swift; path = Core/Models/Grade.swift; sourceTree = "<group>"; };
+		WRTSUB002A24365890123456 /* WritingSubmissionRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WritingSubmissionRecord.swift; path = Core/Models/WritingSubmissionRecord.swift; sourceTree = "<group>"; };
 		513D2D6DBC404D8FA3851308 /* BattleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BattleView.swift; path = Features/Battle/BattleView.swift; sourceTree = "<group>"; };
 		58EFCA6D268E44F6BFEA4B42 /* sfx_combo.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_combo.m4a; sourceTree = "<group>"; };
 		5DFDD5381CC041DFBB4A69C7 /* sfx_super.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = sfx_super.m4a; sourceTree = "<group>"; };
@@ -162,6 +165,7 @@
 		F86FDA747B004706817646E5 /* ComboBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComboBadgeView.swift; path = Features/Battle/Views/ComboBadgeView.swift; sourceTree = "<group>"; };
 		6C628E4F0C8B4195BB575B4C /* EnergyRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EnergyRingView.swift; path = Features/Battle/Views/EnergyRingView.swift; sourceTree = "<group>"; };
 		145B6F59FB3B404A944B6E41 /* WritingPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WritingPanelView.swift; path = Features/Battle/Views/WritingPanelView.swift; sourceTree = "<group>"; };
+		WRTHST002A2436589012345 /* WritingHistorySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WritingHistorySheetView.swift; path = Features/Battle/Views/WritingHistorySheetView.swift; sourceTree = "<group>"; };
 		0E662ABD69874950B3B6560C /* DamageVignetteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DamageVignetteView.swift; path = Features/Battle/Effects/DamageVignetteView.swift; sourceTree = "<group>"; };
 		6F08408578B148A6A1592FED /* VictoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VictoryView.swift; path = Features/Battle/Result/VictoryView.swift; sourceTree = "<group>"; };
 		D101FCE951E84564BA604D25 /* DefeatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DefeatView.swift; path = Features/Battle/Result/DefeatView.swift; sourceTree = "<group>"; };
@@ -227,6 +231,7 @@
 				4A8E1E9137A241289FAA6790 /* BossState.swift */,
 				40DBF642F2AE49F986FD91D0 /* CharacterTemplate.swift */,
 				50DFA450740F47F68EF4258C /* Grade.swift */,
+				WRTSUB002A24365890123456 /* WritingSubmissionRecord.swift */,
 				224B441B83264A42975363D0 /* PlayerState.swift */,
 				3C5A579B27DD4D16B377EDA5 /* GeometryNormalize.swift */,
 				J1U2D3G4E5678901234568 /* JudgeCalibration.swift */,
@@ -267,6 +272,7 @@
 				F86FDA747B004706817646E5 /* ComboBadgeView.swift */,
 				6C628E4F0C8B4195BB575B4C /* EnergyRingView.swift */,
 				145B6F59FB3B404A944B6E41 /* WritingPanelView.swift */,
+				WRTHST002A2436589012345 /* WritingHistorySheetView.swift */,
 				0E662ABD69874950B3B6560C /* DamageVignetteView.swift */,
 				6F08408578B148A6A1592FED /* VictoryView.swift */,
 				D101FCE951E84564BA604D25 /* DefeatView.swift */,
@@ -468,6 +474,7 @@
 				62F284D85BA74B4288CD24C6 /* BossState.swift in Sources */,
 				5355F92FFBE44E328FCBF27D /* CharacterTemplate.swift in Sources */,
 				284F45A3364D4303B585AECD /* Grade.swift in Sources */,
+				WRTSUB001A24365890123456 /* WritingSubmissionRecord.swift in Sources */,
 				46B23A7A3824455C8BF082F3 /* PlayerState.swift in Sources */,
 				5C1D8E7F2A904B6E81374920 /* ZyraTypography.swift in Sources */,
 				C4B5A697809123456789AB /* ZyraFontLoader.swift in Sources */,
@@ -505,6 +512,7 @@
 				3F50A58BF19E41B7846D9016 /* ComboBadgeView.swift in Sources */,
 				FF9D099718E44848B3525CD8 /* EnergyRingView.swift in Sources */,
 				8BF30D259F77490F95D1C728 /* WritingPanelView.swift in Sources */,
+				WRTHST001A2436589012345 /* WritingHistorySheetView.swift in Sources */,
 				28FAFFC4D5FD44F4974E90B5 /* DamageVignetteView.swift in Sources */,
 				EBD3CC7157634297B5365BC4 /* VictoryView.swift in Sources */,
 				EAD89D6419364554AEF60DC9 /* DefeatView.swift in Sources */,

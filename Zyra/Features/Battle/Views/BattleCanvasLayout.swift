@@ -172,9 +172,9 @@ enum BattleCanvasLayout {
 
     // MARK: - 书写判定（PencilCanvas = 田字格，整格 0~1 为有效区）
     static let writingCanvasInkRegion = CGRect(x: 0, y: 0, width: 1, height: 1)
-    static let writingCanvasMinInkWidthFraction: CGFloat = 0.10
-    static let writingCanvasMinInkHeightFraction: CGFloat = 0.10
-    static let writingCanvasMinInsideFraction: CGFloat = 0.82
+    static let writingCanvasMinInkWidthFraction: CGFloat = 0.06
+    static let writingCanvasMinInkHeightFraction: CGFloat = 0.06
+    static let writingCanvasMinInsideFraction: CGFloat = 0.68
 
     // 设计稿 1024 坐标（GameCanvas 内 HUD / 特效仍用此套）
     static var writingPanelSize: CGSize {

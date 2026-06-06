@@ -23,6 +23,9 @@ final class BattleViewModel: ObservableObject {
     @Published var showSubmitHint = true
     /// 提交后调试得分提示，约 2 秒后自动消失
     @Published var debugScoreToast: String?
+    /// 本场战斗书写提交历史（调试判字）
+    @Published private(set) var writingSubmissionHistory: [WritingSubmissionRecord] = []
+    @Published var showWritingHistory = false
     @Published var pendingMissPlayerDamage = 0
     @Published var showMissPlayerDamageFX = false
     @Published var missPlayerDamageAmount = 0
@@ -51,6 +54,7 @@ final class BattleViewModel: ObservableObject {
     private let judgeEngine = JudgeEngine()
     private let bossEngine = BossEngine()
     private var debugScoreToastWorkItem: DispatchWorkItem?
+    private let maxWritingHistoryCount = 300
 
     init(characterPool: CharacterPool? = CharacterPool()) {
         self.characterPool = characterPool ?? CharacterPool(characters: ["一", "山", "大"])
@@ -66,6 +70,8 @@ final class BattleViewModel: ObservableObject {
         pencilCanvasHandle.clear()
         debugScoreToast = nil
         debugScoreToastWorkItem?.cancel()
+        writingSubmissionHistory = []
+        showWritingHistory = false
         writingCanvasSessionID += 1
         pendingMissPlayerDamage = 0
         showMissPlayerDamageFX = false
@@ -101,6 +107,16 @@ final class BattleViewModel: ObservableObject {
         writingClearGeneration += 1
     }
 
+    func changeCharacter() {
+        guard phase == .playing, !inputLocked else { return }
+        let previous = currentCharacter
+        currentCharacter = characterPool.skipCurrent(andPickNew: previous)
+        pencilCanvasHandle.clear()
+        writingClearGeneration += 1
+        CharacterTemplateStore.shared.prefetch(character: currentCharacter)
+        AudioManager.shared.playSFX(.button, volume: 0.45)
+    }
+
     func submitWriting() {
         guard phase == .playing, !inputLocked else { return }
         AudioManager.shared.ensurePlaybackActive()
@@ -110,21 +126,51 @@ final class BattleViewModel: ObservableObject {
         let leniency = judgeEngine.inputLeniency(from: liveDrawing)
         let character = currentCharacter
         let prepared = CharacterTemplateStore.shared.prepared(for: character)
-        let templateRegion = prepared.flatMap { GeometryNormalize.templateRegionRect(from: $0.template.regions) }
-        let strokes = judgeEngine.strokes(
+        let coordinates = judgeEngine.coordinateDiagnostics(
             from: liveDrawing,
-            canvasSize: effectiveSize,
-            templateRegion: templateRegion
+            layoutCanvasSize: canvasSize,
+            effectiveCanvasSize: effectiveSize,
+            leniency: leniency
         )
+        let strokes = judgeEngine.strokes(from: liveDrawing, canvasSize: effectiveSize)
+        let rawStrokeCount = liveDrawing.strokes.count
         if strokes.isEmpty {
             let templateCount = prepared?.template.strokes.count ?? 0
             let templateNote = prepared == nil ? "字模未加载" : "字模已加载"
+            let rejectReason: String
+            if rawStrokeCount == 0 {
+                rejectReason = "画布未读到笔迹，请重新书写"
+            } else {
+                rejectReason = "共\(rawStrokeCount)笔未通过检测，请写大一些并居中"
+            }
+            let reason = prepared == nil
+                ? "字模未加载，无法判字"
+                : rejectReason
+            let detail = "\(templateNote)，画布 \(Int(effectiveSize.width))×\(Int(effectiveSize.height))"
+            let judgeDebug = judgeEngine.judgeDiagnostics(
+                strokes: strokes,
+                character: character,
+                leniency: leniency,
+                rawStrokeCount: rawStrokeCount
+            )
+            appendWritingHistory(
+                character: character,
+                grade: .miss,
+                score: 0,
+                userStrokeCount: 0,
+                templateStrokeCount: templateCount,
+                rawStrokeCount: rawStrokeCount,
+                reason: reason,
+                detail: detail,
+                coordinates: coordinates,
+                judgeDebug: judgeDebug
+            )
             presentDebugScoreToast(
                 score: 0,
                 grade: .miss,
-                userStrokeCount: 0,
+                userStrokeCount: rawStrokeCount,
                 templateStrokeCount: templateCount,
-                extra: "未识别有效笔画，\(templateNote)"
+                extra: "\(reason)，\(detail)"
             )
             return
         }
@@ -139,18 +185,50 @@ final class BattleViewModel: ObservableObject {
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self else { return }
-            let (grade, score) = self.judgeEngine.evaluate(
+            let breakdown = self.judgeEngine.evaluateWithBreakdown(
                 strokes: strokes,
                 character: character,
                 leniency: leniency
             )
+            let grade = Grade(score: breakdown.score)
+            let score = breakdown.score
             DispatchQueue.main.async {
+                let templateLoaded = prepared != nil
+                let reason = self.judgingReason(
+                    grade: grade,
+                    score: score,
+                    userStrokeCount: strokes.count,
+                    templateStrokeCount: templateStrokeCount,
+                    rawStrokeCount: rawStrokeCount,
+                    templateLoaded: templateLoaded
+                )
+                let coveragePercent = Int(breakdown.coverageRatio * 100)
+                let scoreNote = "路径 \(breakdown.scoringPath)，匹配 \(breakdown.matchedStrokeCount)/\(breakdown.effectiveTemplateStrokeCount)（\(coveragePercent)%），形分 \(breakdown.shapeScore) 笔分 \(breakdown.strokeMatchScore)"
+                let detail = "\(templateNote)，\(scoreNote)，画布 \(Int(effectiveSize.width))×\(Int(effectiveSize.height))"
+                let judgeDebug = self.judgeEngine.judgeDiagnostics(
+                    strokes: strokes,
+                    character: character,
+                    leniency: leniency,
+                    rawStrokeCount: rawStrokeCount
+                )
+                self.appendWritingHistory(
+                    character: character,
+                    grade: grade,
+                    score: score,
+                    userStrokeCount: strokes.count,
+                    templateStrokeCount: templateStrokeCount,
+                    rawStrokeCount: rawStrokeCount,
+                    reason: reason,
+                    detail: detail,
+                    coordinates: coordinates,
+                    judgeDebug: judgeDebug
+                )
                 self.presentDebugScoreToast(
                     score: score,
                     grade: grade,
                     userStrokeCount: strokes.count,
                     templateStrokeCount: templateStrokeCount,
-                    extra: templateNote
+                    extra: "\(reason)，\(detail)"
                 )
                 if grade == .miss {
                     self.applyMissBossAttack()
@@ -158,6 +236,78 @@ final class BattleViewModel: ObservableObject {
                     self.applyGradeFeedback(grade: grade)
                 }
             }
+        }
+    }
+
+    func openWritingHistory() {
+        showWritingHistory = true
+        AudioManager.shared.playSFX(.button, volume: 0.4)
+    }
+
+    private func judgingReason(
+        grade: Grade,
+        score: Int,
+        userStrokeCount: Int,
+        templateStrokeCount: Int,
+        rawStrokeCount: Int,
+        templateLoaded: Bool
+    ) -> String {
+        if !templateLoaded {
+            return "字模未加载，无法比对字形"
+        }
+        if grade != .miss {
+            return grade == .perfect ? "判字通过（PERFECT ≥80）" : "判字通过（GREAT ≥60）"
+        }
+
+        var parts: [String] = ["得分 \(score) 未达 GREAT（需 ≥60）"]
+        if userStrokeCount == 0 {
+            parts.append("未识别到有效笔画")
+        } else if abs(userStrokeCount - templateStrokeCount) > 2 {
+            parts.append("笔画数差太多（识别 \(userStrokeCount) / 模板 \(templateStrokeCount)）")
+        } else if userStrokeCount != templateStrokeCount {
+            parts.append("笔画数不一致（识别 \(userStrokeCount) / 模板 \(templateStrokeCount)）")
+        }
+        if rawStrokeCount != userStrokeCount {
+            parts.append("Pencil \(rawStrokeCount) 笔，算法合并识别为 \(userStrokeCount) 笔")
+        }
+        if score < 30 {
+            parts.append("字形与模板整体偏差较大")
+        } else if score < 50 {
+            parts.append("部分笔画形状或位置偏差明显")
+        }
+        if rawStrokeCount != templateStrokeCount, abs(rawStrokeCount - templateStrokeCount) == 1 {
+            parts.append("Pencil 比模板少/多 1 笔（可能合笔或多挑，形对仍可过）")
+        }
+        return parts.joined(separator: "；")
+    }
+
+    private func appendWritingHistory(
+        character: String,
+        grade: Grade,
+        score: Int,
+        userStrokeCount: Int,
+        templateStrokeCount: Int,
+        rawStrokeCount: Int,
+        reason: String,
+        detail: String,
+        coordinates: String,
+        judgeDebug: String
+    ) {
+        let record = WritingSubmissionRecord(
+            character: character,
+            grade: grade,
+            score: score,
+            userStrokeCount: userStrokeCount,
+            templateStrokeCount: templateStrokeCount,
+            rawStrokeCount: rawStrokeCount,
+            reason: reason,
+            detail: detail,
+            coordinates: coordinates,
+            judgeDebug: judgeDebug
+        )
+        writingSubmissionHistory.insert(record, at: 0)
+        if writingSubmissionHistory.count > maxWritingHistoryCount {
+            writingSubmissionHistory.removeLast(writingSubmissionHistory.count - maxWritingHistoryCount)
         }
     }
 
@@ -211,7 +361,15 @@ final class BattleViewModel: ObservableObject {
     }
 
     private var effectiveCanvasSize: CGSize {
-        canvasSize.width > 0 ? canvasSize : CGSize(width: 580, height: 110)
+        if canvasSize.width > 1, canvasSize.height > 1 {
+            return canvasSize
+        }
+        let liveBounds = pencilCanvasHandle.canvasView?.bounds.size ?? .zero
+        if liveBounds.width > 1, liveBounds.height > 1 {
+            return liveBounds
+        }
+        // 极端兜底：iPad mini 4 横屏田字格约 192×190pt，避免误用扁长默认值压扁笔迹。
+        return CGSize(width: 192, height: 190)
     }
 
     private func applyGradeFeedback(grade: Grade) {

@@ -11,12 +11,13 @@ enum GeometryNormalize {
         points.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }
     }
 
-    /// 与模板生成一致：按本次书写墨迹的外接框归一化到 0~1，而非整张画布。
+    /// 与模板生成一致：按墨迹外接框缩放到 0~1（输入须为同一坐标系，可为画布 0~1 或字模 0~1）。
     static func normalizeToInkBoundingBox(points: [CGPoint], among allPoints: [CGPoint]) -> [CGPoint] {
         guard !allPoints.isEmpty else { return points }
         let box = StrokeMetrics.boundingBox(allPoints)
-        let width = max(box.width, 1)
-        let height = max(box.height, 1)
+        // 0~1 归一化坐标下宽度常 < 1；勿用 max(..., 1)（那是像素坐标时代的保底）。
+        let width = max(box.width, 1e-6)
+        let height = max(box.height, 1e-6)
         return points.map { point in
             CGPoint(
                 x: (point.x - box.minX) / width,
@@ -66,6 +67,40 @@ enum GeometryNormalize {
         return CGFloat(inside) / CGFloat(canvasPoints.count) >= minInsideFraction
     }
 
+    /// 田字格检测明细（调试坐标校准用）。
+    static func writingGateMetrics(
+        canvasPoints: [CGPoint],
+        region: CGRect = BattleCanvasLayout.writingCanvasInkRegion,
+        minWidth: CGFloat = BattleCanvasLayout.writingCanvasMinInkWidthFraction,
+        minHeight: CGFloat = BattleCanvasLayout.writingCanvasMinInkHeightFraction,
+        minInsideFraction: CGFloat = BattleCanvasLayout.writingCanvasMinInsideFraction
+    ) -> (passes: Bool, inkBox: CGRect, center: CGPoint, insideFraction: CGFloat, issues: [String]) {
+        guard !canvasPoints.isEmpty else {
+            return (false, .zero, .zero, 0, ["无采样点"])
+        }
+        let box = StrokeMetrics.boundingBox(canvasPoints)
+        let center = CGPoint(x: box.midX, y: box.midY)
+        let inside = canvasPoints.filter { region.contains($0) }.count
+        let insideFraction = CGFloat(inside) / CGFloat(canvasPoints.count)
+
+        var issues: [String] = []
+        if box.width < minWidth {
+            issues.append("墨迹宽 \(box.width) < 门槛 \(minWidth)")
+        }
+        if box.height < minHeight {
+            issues.append("墨迹高 \(box.height) < 门槛 \(minHeight)")
+        }
+        if !region.contains(center) {
+            issues.append("中心 (\(center.x), \(center.y)) 不在田字格 \(region.debugDescription)")
+        }
+        if insideFraction < minInsideFraction {
+            issues.append("格内占比 \(Int(insideFraction * 100))% < 门槛 \(Int(minInsideFraction * 100))%")
+        }
+
+        let passes = issues.isEmpty
+        return (passes, box, center, insideFraction, issues)
+    }
+
     static func templateRegionRect(from regions: [[Double]]) -> CGRect? {
         guard let region = regions.first, region.count >= 4 else { return nil }
         let minX = region[0], minY = region[1], maxX = region[2], maxY = region[3]
@@ -105,6 +140,20 @@ enum StrokeMetrics {
             minY = min(minY, p.y); maxY = max(maxY, p.y)
         }
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
+    /// 点集到另一点集的平均最近邻距离（0~1 坐标系）。
+    static func meanNearestDistance(_ from: [CGPoint], to: [CGPoint]) -> CGFloat {
+        guard !from.isEmpty, !to.isEmpty else { return 1 }
+        let sum = from.reduce(CGFloat(0)) { partial, point in
+            let nearest = to.map { hypot(point.x - $0.x, point.y - $0.y) }.min() ?? 1
+            return partial + nearest
+        }
+        return sum / CGFloat(from.count)
+    }
+
+    static func bidirectionalMeanNearestDistance(_ a: [CGPoint], _ b: [CGPoint]) -> CGFloat {
+        (meanNearestDistance(a, to: b) + meanNearestDistance(b, to: a)) / 2
     }
 
     static func angleDifference(_ a: Double, _ b: Double) -> Double {
@@ -150,11 +199,22 @@ enum StrokeMetrics {
         template: [CGPoint],
         leniency: CGFloat = JudgeCalibration.defaultLeniency
     ) -> StrokeMatchResult {
+        let forward = strokeMatchQuality(user: user, template: template, leniency: leniency)
+        let reversed = strokeMatchQuality(
+            user: user,
+            template: Array(template.reversed()),
+            leniency: leniency
+        )
+        return forward.quality >= reversed.quality ? forward : reversed
+    }
+
+    private static func strokeMatchQuality(
+        user: [CGPoint],
+        template: [CGPoint],
+        leniency: CGFloat
+    ) -> StrokeMatchResult {
         let userPoints = stripDuplicates(user)
         guard userPoints.count >= 2, template.count >= 2 else {
-            return StrokeMatchResult(isMatch: false, quality: 0)
-        }
-        if isClosedLoop(userPoints) {
             return StrokeMatchResult(isMatch: false, quality: 0)
         }
 
@@ -167,23 +227,35 @@ enum StrokeMetrics {
         let distThreshold = MatchThresholds.averageDistance * leniency
         let distQuality = max(0, 100 - Double(avgDist / distThreshold) * 100)
 
-        guard avgDist <= distThreshold else {
-            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 35))
-        }
-        guard startEndMatches(userResampled, template: templateResampled, leniency: leniency) else {
-            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 35))
-        }
-        guard lengthMatches(userResampled, template: templateResampled, leniency: leniency) else {
-            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 35))
-        }
-        guard directionMatches(userResampled, template: templateResampled) else {
-            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 35))
-        }
-        guard shapeMatches(userResampled, template: templateResampled, leniency: leniency) else {
-            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 35))
+        if isClosedLoop(userPoints) {
+            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 52))
         }
 
-        return StrokeMatchResult(isMatch: true, quality: distQuality)
+        guard avgDist <= distThreshold * 1.32 else {
+            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 40))
+        }
+
+        var passedChecks = 0
+        if startEndMatches(userResampled, template: templateResampled, leniency: leniency * 1.12) {
+            passedChecks += 1
+        }
+        if lengthMatches(userResampled, template: templateResampled, leniency: leniency * 1.08) {
+            passedChecks += 1
+        }
+        if directionMatches(userResampled, template: templateResampled) {
+            passedChecks += 1
+        }
+        if shapeMatches(userResampled, template: templateResampled, leniency: leniency * 1.08) {
+            passedChecks += 1
+        }
+
+        if passedChecks >= 3 {
+            return StrokeMatchResult(isMatch: true, quality: distQuality)
+        }
+        if passedChecks >= 2 {
+            return StrokeMatchResult(isMatch: false, quality: min(distQuality, 58))
+        }
+        return StrokeMatchResult(isMatch: false, quality: min(distQuality, 42))
     }
 
     static func resamplePolyline(_ points: [CGPoint], count: Int) -> [CGPoint] {
@@ -225,7 +297,7 @@ enum StrokeMetrics {
         return sampled
     }
 
-    private static func polylineLength(_ points: [CGPoint]) -> CGFloat {
+    static func polylineLength(_ points: [CGPoint]) -> CGFloat {
         guard points.count >= 2 else { return 0 }
         var total: CGFloat = 0
         for i in 1..<points.count {

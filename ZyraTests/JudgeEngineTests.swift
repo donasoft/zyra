@@ -52,32 +52,37 @@ final class JudgeEngineTests: XCTestCase {
     }
 
     func testRoughCorrectCharacterIsGreat() throws {
+        try assertTemplateLikeCharacterReachesGreat("山", noise: 0.015)
+    }
+
+    func testZhangTemplateLikeIsGreat() throws {
+        try assertTemplateLikeCharacterReachesGreat("张", noise: 0.018)
+    }
+
+    func testJinTemplateLikeIsGreat() throws {
+        try assertTemplateLikeCharacterReachesGreat("今", noise: 0.018)
+    }
+
+    func testDanTemplateLikeIsGreat() throws {
+        try assertTemplateLikeCharacterReachesGreat("但", noise: 0.020)
+    }
+
+    /// 要求写「勤」却写「我」等错字必须 MISS，不能 PERFECT。
+    func testWrongCharacterEvaluatedAsMiss() throws {
         let store = CharacterTemplateStore.shared
-        store.prefetch(character: "山")
         DispatchQueue.global(qos: .userInitiated).sync {
-            _ = store.prepared(for: "山")
+            _ = store.prepared(for: "勤")
+            _ = store.prepared(for: "我")
         }
-        guard let template = store.template(for: "山") else {
-            throw XCTSkip("山 template unavailable")
-        }
-
-        let strokes = template.strokes.map { tpl -> NormalizedStroke in
-            let points = tpl.points.map { pair -> CGPoint in
-                let x = pair[0] + Double.random(in: -0.015...0.015)
-                let y = pair[1] + Double.random(in: -0.015...0.015)
-                return CGPoint(x: x, y: y)
-            }
-            let start = points.first ?? .zero
-            let end = points.last ?? start
-            return NormalizedStroke(
-                points: points,
-                direction: StrokeMetrics.direction(from: start, to: end)
-            )
+        guard let target = store.prepared(for: "勤"),
+              let wrong = store.prepared(for: "我") else {
+            throw XCTSkip("勤/我 template unavailable")
         }
 
-        let (grade, score) = engine.evaluate(strokes: strokes, character: "山")
-        XCTAssertGreaterThanOrEqual(score, 60, "template-like strokes should reach GREAT")
-        XCTAssertNotEqual(grade, .miss)
+        let wrongStrokes = strokesFromTemplate(wrong)
+        let (grade, score) = engine.evaluate(strokes: wrongStrokes, character: "勤")
+        XCTAssertEqual(grade, .miss, "wrong character 我 for target 勤 should MISS")
+        XCTAssertLessThan(score, 60, "wrong character score was \(score)")
     }
 
     func testNearPerfectTemplateIsPerfect() throws {
@@ -85,16 +90,44 @@ final class JudgeEngineTests: XCTestCase {
         DispatchQueue.global(qos: .userInitiated).sync {
             _ = store.prepared(for: "一")
         }
-        guard let template = store.template(for: "一") else {
+        guard let prepared = store.prepared(for: "一") else {
             throw XCTSkip("一 template unavailable")
         }
 
-        let strokes = template.strokes.map { tpl -> NormalizedStroke in
-            let points = tpl.points.map { pair -> CGPoint in
-                let x = pair[0] + Double.random(in: -0.008...0.008)
-                let y = pair[1] + Double.random(in: -0.008...0.008)
-                return CGPoint(x: x, y: y)
-            }
+        let strokes = noisyNormalizedStrokes(from: prepared, noise: 0.008)
+        let (grade, score) = engine.evaluate(strokes: strokes, character: "一")
+        XCTAssertGreaterThanOrEqual(score, 80, "near-perfect template strokes should reach PERFECT")
+        XCTAssertEqual(grade, .perfect)
+    }
+
+    private func assertTemplateLikeCharacterReachesGreat(
+        _ character: String,
+        noise: Double,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws {
+        let store = CharacterTemplateStore.shared
+        DispatchQueue.global(qos: .userInitiated).sync {
+            _ = store.prepared(for: character)
+        }
+        guard let prepared = store.prepared(for: character) else {
+            throw XCTSkip("\(character) template unavailable")
+        }
+
+        let strokes = noisyNormalizedStrokes(from: prepared, noise: noise)
+        let (grade, score) = engine.evaluate(strokes: strokes, character: character)
+        XCTAssertGreaterThanOrEqual(
+            score,
+            60,
+            "\(character) template-like strokes should reach GREAT",
+            file: file,
+            line: line
+        )
+        XCTAssertNotEqual(grade, .miss, file: file, line: line)
+    }
+
+    private func strokesFromTemplate(_ prepared: PreparedCharacterTemplate) -> [NormalizedStroke] {
+        prepared.resampledStrokes.map { points -> NormalizedStroke in
             let start = points.first ?? .zero
             let end = points.last ?? start
             return NormalizedStroke(
@@ -102,10 +135,26 @@ final class JudgeEngineTests: XCTestCase {
                 direction: StrokeMetrics.direction(from: start, to: end)
             )
         }
+    }
 
-        let (grade, score) = engine.evaluate(strokes: strokes, character: "一")
-        XCTAssertGreaterThanOrEqual(score, 80, "near-perfect template strokes should reach PERFECT")
-        XCTAssertEqual(grade, .perfect)
+    private func noisyNormalizedStrokes(
+        from prepared: PreparedCharacterTemplate,
+        noise: Double
+    ) -> [NormalizedStroke] {
+        prepared.resampledStrokes.map { points -> NormalizedStroke in
+            let jittered = points.map { point -> CGPoint in
+                CGPoint(
+                    x: point.x + CGFloat(Double.random(in: -noise...noise)),
+                    y: point.y + CGFloat(Double.random(in: -noise...noise))
+                )
+            }
+            let start = jittered.first ?? .zero
+            let end = jittered.last ?? start
+            return NormalizedStroke(
+                points: jittered,
+                direction: StrokeMetrics.direction(from: start, to: end)
+            )
+        }
     }
 
     func testTemplatesLoadedInAppBundle() {

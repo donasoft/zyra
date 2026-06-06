@@ -9,10 +9,15 @@ struct PreparedCharacterTemplate {
 
     init(template: CharacterTemplate) {
         self.template = template
-        self.strokePoints = template.strokes.map { stroke in
+        let raw = template.strokes.map { stroke in
             stroke.points.map { CGPoint(x: $0[0], y: $0[1]) }
         }
-        self.resampledStrokes = strokePoints.map {
+        self.strokePoints = raw
+        let allPoints = raw.flatMap { $0 }
+        let inkNormalized = raw.map { stroke in
+            GeometryNormalize.normalizeToInkBoundingBox(points: stroke, among: allPoints)
+        }
+        self.resampledStrokes = inkNormalized.map {
             StrokeMetrics.resamplePolyline($0, count: StrokeMetrics.MatchThresholds.resampleCount)
         }
     }

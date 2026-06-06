@@ -84,8 +84,8 @@ struct WritingPanelControlsView: View {
                 .position(submitButtonCenter)
                 .zIndex(10)
 
-            clearWritingButton
-                .position(clearButtonCenter)
+            writingActionLinksColumn
+                .position(writingActionLinksCenter)
                 .zIndex(20)
         }
         .frame(width: screenSize.width, height: screenSize.height)
@@ -95,6 +95,12 @@ struct WritingPanelControlsView: View {
         }
         .onChange(of: viewModel.currentCharacter) { _ in
             viewModel.updateCanvasSize(canvasDrawingSize)
+        }
+        .sheet(isPresented: $viewModel.showWritingHistory) {
+            WritingHistorySheetView(
+                records: viewModel.writingSubmissionHistory,
+                onDismiss: { viewModel.showWritingHistory = false }
+            )
         }
     }
 
@@ -122,22 +128,49 @@ struct WritingPanelControlsView: View {
         max(28, min(canvasDrawingSize.width, canvasDrawingSize.height) * 0.14)
     }
 
-    /// 田字格右下角外侧；1 身位 = clearLinkHeight（按钮高度）
-    private var clearButtonCenter: CGPoint {
+    /// 田字格右侧链接列：左缘贴格线外沿
+    private var writingActionLinksLeadingX: CGFloat {
+        let grid = tianZiWritingGridFrame
+        return grid.maxX + max(6, clearLinkHeight * 0.12)
+    }
+
+    /// 链接列整体定位（VStack 左对齐，「换一个字」与「清除」左缘对齐）
+    private var writingActionLinksCenter: CGPoint {
+        let fontSize = max(13, clearLinkHeight * 0.46)
+        let columnWidth = fontSize * 4.6 + 20
+        let rowHeight = clearLinkHeight
+        let spacing = max(4, clearLinkHeight * 0.08)
+
         let grid = tianZiWritingGridFrame
         let gap = max(6, clearLinkHeight * 0.12)
+        let bottomRowCenterY = grid.maxY + gap - clearLinkHeight * 0.35
+
+        let rowCount: CGFloat = 3
+        let columnHeight = rowHeight * rowCount + spacing * (rowCount - 1)
+
         return CGPoint(
-            x: grid.maxX + gap + clearLinkHeight * 0.55,
-            y: grid.maxY + gap - clearLinkHeight * 0.35
+            x: writingActionLinksLeadingX + columnWidth / 2,
+            y: bottomRowCenterY - (columnHeight - rowHeight) / 2 - clearLinkHeight * 0.5
         )
     }
 
-    private var clearWritingButton: some View {
-        Button(action: {
-            AudioManager.shared.playSFX(.button, volume: 0.45)
-            viewModel.clearWriting()
-        }) {
-            Text("清除")
+    private var writingActionLinksColumn: some View {
+        VStack(alignment: .leading, spacing: max(4, clearLinkHeight * 0.08)) {
+            writingHistoryButton
+            changeCharacterButton
+            clearWritingButton
+        }
+        .fixedSize(horizontal: true, vertical: true)
+    }
+
+    private func writingActionButton(
+        title: String,
+        disabledWhenLocked: Bool = true,
+        action: @escaping () -> Void
+    ) -> some View {
+        let isDisabled = disabledWhenLocked && viewModel.inputLocked
+        return Button(action: action) {
+            Text(title)
                 .font(.system(size: max(13, clearLinkHeight * 0.46), weight: .medium))
                 .foregroundColor(Color(white: 0.42))
                 .underline(color: Color(white: 0.42).opacity(0.85))
@@ -146,8 +179,29 @@ struct WritingPanelControlsView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
-        .disabled(viewModel.inputLocked)
-        .opacity(viewModel.inputLocked ? 0.45 : 1)
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.45 : 1)
+    }
+
+    private var writingHistoryButton: some View {
+        writingActionButton(title: "历史记录", disabledWhenLocked: false) {
+            viewModel.openWritingHistory()
+        }
+        .accessibilityLabel("历史记录")
+    }
+
+    private var changeCharacterButton: some View {
+        writingActionButton(title: "换一个字") {
+            viewModel.changeCharacter()
+        }
+        .accessibilityLabel("换一个字")
+    }
+
+    private var clearWritingButton: some View {
+        writingActionButton(title: "清除") {
+            AudioManager.shared.playSFX(.button, volume: 0.45)
+            viewModel.clearWriting()
+        }
         .accessibilityLabel("清除")
     }
 
