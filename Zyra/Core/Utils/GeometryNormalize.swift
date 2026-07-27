@@ -101,6 +101,25 @@ enum GeometryNormalize {
         return (passes, box, center, insideFraction, issues)
     }
 
+    /// 将判字/字模用的 0~1 墨迹坐标映射到居中正方形画布（与 PencilCanvas、简易模式虚线一致）。
+    static func mapInkNormalizedToSquareCanvas(
+        points: [CGPoint],
+        in size: CGSize,
+        inset: CGFloat = 0.12
+    ) -> [CGPoint] {
+        guard size.width > 0, size.height > 0 else { return points }
+        let squareSide = min(size.width, size.height)
+        let drawSide = squareSide * (1 - inset * 2)
+        let offsetX = (size.width - drawSide) / 2
+        let offsetY = (size.height - drawSide) / 2
+        return points.map { point in
+            CGPoint(
+                x: point.x * drawSide + offsetX,
+                y: point.y * drawSide + offsetY
+            )
+        }
+    }
+
     static func templateRegionRect(from regions: [[Double]]) -> CGRect? {
         guard let region = regions.first, region.count >= 4 else { return nil }
         let minX = region[0], minY = region[1], maxX = region[2], maxY = region[3]

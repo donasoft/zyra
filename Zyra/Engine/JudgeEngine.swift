@@ -285,11 +285,17 @@ final class JudgeEngine {
         return abs(point.azimuth) > 0.01 || point.altitude > 0.01
     }
 
-    /// iPadOS 15 兼容：使用 interpolatedPoint/Location(at: 0~1)，不依赖 iOS 16+ parametricRange。
+    /// 从 PKStrokePath 等距采样点。interpolatedLocation(at:) 参数范围是 [0, count-1]。
     private func samplePoints(from path: PKStrokePath) -> [CGPoint] {
         let targetCount = StrokeMetrics.MatchThresholds.resampleCount
+        let pathCount = path.count
+        guard pathCount > 1 else {
+            if let first = path.first { return Array(repeating: first.location, count: targetCount) }
+            return []
+        }
+        let maxParametric = CGFloat(pathCount - 1)
         return (0..<targetCount).map { i in
-            let t = CGFloat(i) / CGFloat(max(targetCount - 1, 1))
+            let t = CGFloat(i) / CGFloat(targetCount - 1) * maxParametric
             return path.interpolatedLocation(at: t)
         }
     }
@@ -542,10 +548,12 @@ final class JudgeEngine {
             usedUser.insert(candidate.userIndex)
             usedTemplate.insert(candidate.templateIndex)
 
-            let templateStroke = template[candidate.templateIndex]
+            let templateStroke = prepared.resampledStrokes[candidate.templateIndex]
+            let templateStart = templateStroke.first ?? .zero
+            let templateEnd = templateStroke.last ?? templateStart
             let angleDiff = StrokeMetrics.angleDifference(
                 user[candidate.userIndex].direction,
-                templateStroke.expectedDirection
+                StrokeMetrics.direction(from: templateStart, to: templateEnd)
             )
             pairs.append(
                 StrokePair(

@@ -51,8 +51,8 @@ private final class LoopingVideoPlayerUIView: UIView {
 
     init(resourceName: String, fileExtension: String) {
         super.init(frame: .zero)
-        backgroundColor = .clear
-        isOpaque = false
+        backgroundColor = .black
+        isOpaque = true
 
         guard let url = Bundle.main.url(forResource: resourceName, withExtension: fileExtension) else {
             return

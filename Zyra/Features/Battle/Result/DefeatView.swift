@@ -95,6 +95,23 @@ struct ResultScreenButton {
 struct ResultScreenLayout: View {
     let panelImage: String
     let buttons: [ResultScreenButton]
+    private let overlayBuilder: ((GeometryProxy) -> AnyView)?
+
+    init(panelImage: String, buttons: [ResultScreenButton]) {
+        self.panelImage = panelImage
+        self.buttons = buttons
+        self.overlayBuilder = nil
+    }
+
+    init<Content: View>(
+        panelImage: String,
+        @ViewBuilder overlay: @escaping (GeometryProxy) -> Content,
+        buttons: [ResultScreenButton]
+    ) {
+        self.panelImage = panelImage
+        self.buttons = buttons
+        self.overlayBuilder = { AnyView(overlay($0)) }
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -106,6 +123,10 @@ struct ResultScreenLayout: View {
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
+
+                if let overlayBuilder {
+                    overlayBuilder(geo)
+                }
 
                 ForEach(Array(buttons.enumerated()), id: \.offset) { _, button in
                     ResultPanelHitAreaButton(

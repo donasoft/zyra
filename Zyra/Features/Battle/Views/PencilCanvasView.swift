@@ -6,12 +6,10 @@ struct PencilCanvasView: UIViewRepresentable {
     var handle: PencilCanvasHandle
     var clearGeneration: Int = 0
 
-    /// 固定 sRGB 黑，避免深色模式 / 透明合成把笔迹渲成浅色。
     private static let inkColor = UIColor(red: 0, green: 0, blue: 0, alpha: 1)
     #if targetEnvironment(simulator)
     private static let inkWidth: CGFloat = 24
     #else
-    /// iPad + Apple Pencil：黑色墨迹，比原先加粗一号（20 → 22）
     private static let inkWidth: CGFloat = 22
     #endif
 
@@ -25,6 +23,7 @@ struct PencilCanvasView: UIViewRepresentable {
         Self.applyInkTool(to: canvas)
         handle.canvasView = canvas
         context.coordinator.appliedClearGeneration = clearGeneration
+        context.coordinator.strokeCount = 0
         return canvas
     }
 
@@ -33,6 +32,7 @@ struct PencilCanvasView: UIViewRepresentable {
         if context.coordinator.appliedClearGeneration != clearGeneration {
             uiView.drawing = PKDrawing()
             context.coordinator.appliedClearGeneration = clearGeneration
+            context.coordinator.strokeCount = 0
         }
     }
 
@@ -41,14 +41,28 @@ struct PencilCanvasView: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(handle: handle)
     }
 
     final class Coordinator: NSObject, PKCanvasViewDelegate {
+        let handle: PencilCanvasHandle
         var appliedClearGeneration = 0
+        var strokeCount = 0
+
+        init(handle: PencilCanvasHandle) {
+            self.handle = handle
+        }
 
         func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
             PencilCanvasView.applyInkTool(to: canvasView)
+        }
+
+        func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
+            let newCount = canvasView.drawing.strokes.count
+            if newCount > strokeCount {
+                handle.onStrokeCompleted?()
+            }
+            strokeCount = newCount
         }
     }
 }

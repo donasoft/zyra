@@ -4,6 +4,7 @@ import SwiftUI
 struct GradeFeedbackOverlayView: View {
     let grade: Grade
     let combo: Int
+    let gradeTitle: String
 
     @State private var gradeScale: CGFloat = 0.35
     @State private var gradeOpacity: Double = 0
@@ -57,7 +58,7 @@ struct GradeFeedbackOverlayView: View {
         let fill = grade == .perfect ? perfectFill : greatFill
 
         ZyraCartoonStrokeText(
-            text: grade == .perfect ? "PERFECT!" : "GREAT!",
+            text: gradeTitle,
             fontSize: fontSize,
             fill: fill
         )

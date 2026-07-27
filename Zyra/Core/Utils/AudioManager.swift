@@ -16,6 +16,7 @@ enum ZyraSound {
     case submit
     case combo
     case superMove
+    case strokeDing
 
     var resource: (name: String, ext: String) {
         switch self {
@@ -33,6 +34,7 @@ enum ZyraSound {
         case .submit: return ("sfx_submit", "m4a")
         case .combo: return ("sfx_combo", "m4a")
         case .superMove: return ("sfx_super", "m4a")
+        case .strokeDing: return ("sfx_stroke_ding", "m4a")
         }
     }
 
@@ -44,6 +46,7 @@ enum ZyraSound {
         case .fireball, .impact, .miss, .alert: return 0.8
         case .victory, .defeat: return 0.9
         case .button, .submit, .combo: return 0.7
+        case .strokeDing: return 0.35
         }
     }
 }

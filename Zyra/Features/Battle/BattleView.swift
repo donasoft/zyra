@@ -10,11 +10,24 @@ struct BattleView: View {
                 if viewModel.phase == .playing {
                     battleBackdrop(size: geo.size)
 
+                    if viewModel.showPressureWarning, viewModel.showsCountdownBar {
+                        PressureWarningOverlay()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .allowsHitTesting(false)
+                    }
+
                     if viewModel.uiState == .missBossAlert {
                         MissBossAlertView()
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                             .allowsHitTesting(false)
+                    }
+
+                    if viewModel.uiState == .missBossAttack,
+                       viewModel.effectPlayer.showBossAttackCinematic {
+                        BossAttackStatusBannerView()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipped()
                     }
 
                     if viewModel.uiState == .missBossAttack,
@@ -30,24 +43,11 @@ struct BattleView: View {
                             .allowsHitTesting(false)
                     }
 
-                    if viewModel.uiState == .greatFeedback,
-                       viewModel.effectPlayer.showGreatCinematic,
-                       Bundle.main.url(forResource: "fight_great", withExtension: "mp4") != nil {
+                    if (viewModel.uiState == .greatFeedback || viewModel.uiState == .perfectFeedback),
+                       !viewModel.effectPlayer.fightVideoResource.isEmpty,
+                       Bundle.main.url(forResource: viewModel.effectPlayer.fightVideoResource, withExtension: "mp4") != nil {
                         OneShotVideoView(
-                            resourceName: "fight_great",
-                            fileExtension: "mp4",
-                            isMuted: false
-                        )
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .clipped()
-                            .allowsHitTesting(false)
-                    }
-
-                    if viewModel.uiState == .perfectFeedback,
-                       viewModel.effectPlayer.showPerfectCinematic,
-                       Bundle.main.url(forResource: "fight_perfect", withExtension: "mp4") != nil {
-                        OneShotVideoView(
-                            resourceName: "fight_perfect",
+                            resourceName: viewModel.effectPlayer.fightVideoResource,
                             fileExtension: "mp4",
                             isMuted: false
                         )
@@ -58,15 +58,16 @@ struct BattleView: View {
 
                     if viewModel.uiState == .superMove,
                        viewModel.effectPlayer.showSuperCinematic,
-                       Bundle.main.url(forResource: "super_kill", withExtension: "mp4") != nil {
-                        OneShotVideoView(resourceName: "super_kill", fileExtension: "mp4")
+                       !viewModel.effectPlayer.superVideoResource.isEmpty,
+                       Bundle.main.url(forResource: viewModel.effectPlayer.superVideoResource, withExtension: "mp4") != nil {
+                        OneShotVideoView(resourceName: viewModel.effectPlayer.superVideoResource, fileExtension: "mp4")
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                             .allowsHitTesting(false)
                     }
 
                     if viewModel.uiState == .superMove, viewModel.showSuperBanner {
-                        SuperMoveSkillOverlayView(skillName: "万字天焰")
+                        SuperMoveSkillOverlayView(skillName: viewModel.superSkillName)
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                     }
@@ -79,12 +80,11 @@ struct BattleView: View {
 
                     GameCanvas(backgroundColor: .clear) {
                         ZStack {
-                            if !viewModel.hidesBattleScene {
-                                BattleSceneView(effectPlayer: viewModel.effectPlayer)
-                            }
-
                             BattleHUDView(viewModel: viewModel)
+                                .zIndex(20)
+
                             BattleOverlayView(viewModel: viewModel)
+                                .zIndex(30)
                         }
                     }
 
@@ -100,23 +100,16 @@ struct BattleView: View {
                             .frame(width: geo.size.width, height: geo.size.height)
                     }
 
-                    if viewModel.uiState == .missBossAttack,
-                       viewModel.effectPlayer.showBossAttackCinematic {
-                        BossAttackStatusBannerView()
-                            .frame(width: geo.size.width, height: geo.size.height)
-                            .clipped()
-                    }
-
                     if viewModel.uiState == .greatFeedback,
                        viewModel.effectPlayer.showGreatCinematic {
-                        GradeFeedbackOverlayView(grade: .great, combo: viewModel.player.combo)
+                        GradeFeedbackOverlayView(grade: .great, combo: viewModel.player.combo, gradeTitle: viewModel.gradeTitleText)
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                     }
 
                     if viewModel.uiState == .perfectFeedback,
                        viewModel.effectPlayer.showPerfectCinematic {
-                        GradeFeedbackOverlayView(grade: .perfect, combo: viewModel.player.combo)
+                        GradeFeedbackOverlayView(grade: .perfect, combo: viewModel.player.combo, gradeTitle: viewModel.gradeTitleText)
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipped()
                     }
@@ -128,21 +121,44 @@ struct BattleView: View {
                             .allowsHitTesting(false)
                     }
 
+                    #if DEBUG
                     if let debugToast = viewModel.debugScoreToast {
                         JudgeDebugScoreToastView(message: debugToast, screenSize: geo.size)
                             .transition(.opacity)
                             .zIndex(200)
                             .allowsHitTesting(false)
                     }
+                    #endif
+
+                    if let goalToast = viewModel.goalCompletionToast {
+                        GoalCompletionToastView(message: goalToast, screenSize: geo.size)
+                            .zIndex(180)
+                            .allowsHitTesting(false)
+                    }
+
+                    if viewModel.showSkipPerformanceButton {
+                        PerformanceSkipButton {
+                            viewModel.skipCurrentPerformance()
+                        }
+                        .position(x: geo.size.width - 72, y: geo.size.height - 48)
+                        .zIndex(190)
+                    }
                 } else if viewModel.phase == .victory {
-                    VictoryView(onRestart: restart, onHome: exitHome)
-                        .frame(width: geo.size.width, height: geo.size.height)
+                    VictoryView(
+                        stats: viewModel.sessionStats,
+                        onRestart: restart,
+                        onHome: exitHome
+                    )
+                    .frame(width: geo.size.width, height: geo.size.height)
                 } else if viewModel.phase == .defeat {
                     DefeatView(onRetry: restart, onHome: exitHome)
                         .frame(width: geo.size.width, height: geo.size.height)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .screenShake(
+                intensity: viewModel.phase == .playing ? viewModel.effectPlayer.shakeIntensity : 0
+            )
             .background(Color.black)
         }
         .ignoresSafeArea()
@@ -175,6 +191,60 @@ struct BattleView: View {
     }
 }
 
+private struct PerformanceSkipButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: {
+            AudioManager.shared.playSFX(.button, volume: 0.5)
+            action()
+        }) {
+            Text("继续")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule()
+                        .fill(Color.black.opacity(0.62))
+                )
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(0.35), lineWidth: 1)
+                )
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+}
+
+private struct GoalCompletionToastView: View {
+    let message: String
+    let screenSize: CGSize
+
+    var body: some View {
+        Text(message)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.green.opacity(0.82))
+            )
+            .position(x: screenSize.width * 0.78, y: screenSize.height * 0.22)
+    }
+}
+
+private struct PressureWarningOverlay: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 0)
+            .strokeBorder(Color.red.opacity(0.75), lineWidth: 8)
+            .background(Color.red.opacity(0.08))
+            .allowsHitTesting(false)
+    }
+}
+
+#if DEBUG
 /// 提交后短暂显示的判字调试信息
 private struct JudgeDebugScoreToastView: View {
     let message: String
@@ -206,3 +276,4 @@ private struct JudgeDebugScoreToastView: View {
             )
     }
 }
+#endif

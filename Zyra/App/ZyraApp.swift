@@ -8,6 +8,7 @@ struct ZyraApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(router)
+                .environmentObject(StudySettingsStore.shared)
                 .onAppear {
                     ZyraFontLoader.registerBundledFontsIfNeeded()
                     CharacterTemplateStore.shared.preloadIfNeeded()

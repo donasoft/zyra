@@ -1,7 +1,7 @@
 import Foundation
 
 struct BossState: Equatable {
-    static let maxHP = 1000
+    static let maxHP = 850
 
     var hp: Int = maxHP
 

@@ -28,6 +28,16 @@ enum BattleCanvasLayout {
     static let bossHPBarHeight: CGFloat = 18
     static let bossHPTextCenter = CGPoint(x: 705, y: 52)
 
+    // MARK: - 局内目标 / 倒计时条（1024×768 画布坐标）
+    /// 本局目标面板中心：玩家 HUD 下方，避开血条 (y≈44–60)
+    static let battleGoalPanelCenter = CGPoint(x: 148, y: 148)
+    static let battleGoalPanelWidth: CGFloat = 196
+    /// 倒计时条：屏幕水平居中，略低于垂直中心
+    static let bossPressureBarCenter = CGPoint(x: 512, y: 408)
+    static let bossPressureBarWidth: CGFloat = 380
+    /// 下一字预览：屏幕右侧，与原先同高 (y=148)
+    static let nextCharacterPreviewCenter = CGPoint(x: 935, y: 148)
+
     // MARK: - 角色
     /// Hero（1024×768 画布：左上角 + 151×224）
     static let heroDesignOrigin = CGPoint(x: 142.01, y: 233.55)
@@ -278,6 +288,8 @@ enum BattleCanvasLayout {
     static let victoryRestartButtonSize = CGSize(width: 214, height: 64)
     static let victoryHomeButtonOrigin = CGPoint(x: 541, y: 595)
     static let victoryHomeButtonSize = CGSize(width: 215, height: 62)
+    /// 胜利页战绩条：按钮热区上方，避开面板「获取奖励」标题
+    static let victoryStatsCenter = CGPoint(x: 512, y: 548)
 
     // MARK: - 失败页按钮热区（1024×768 设计稿，XY 为左上角）
     static let defeatRetryButtonOrigin = CGPoint(x: 158, y: 579)

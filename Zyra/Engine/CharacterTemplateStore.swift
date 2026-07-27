@@ -9,8 +9,9 @@ struct PreparedCharacterTemplate {
 
     init(template: CharacterTemplate) {
         self.template = template
+        // hanzi-writer 字模 Y 向上；转为 PencilKit / 简易模式虚线 / 判字共用的画布坐标（Y 向下，字顶 y 小）。
         let raw = template.strokes.map { stroke in
-            stroke.points.map { CGPoint(x: $0[0], y: $0[1]) }
+            stroke.points.map { CGPoint(x: $0[0], y: 1 - $0[1]) }
         }
         self.strokePoints = raw
         let allPoints = raw.flatMap { $0 }

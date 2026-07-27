@@ -69,6 +69,16 @@ struct WritingPanelControlsView: View {
             ghostReferenceCell
                 .position(x: tianZiGridCenter.x, y: tianZiGridCenter.y)
 
+            if viewModel.easyMode {
+                EasyModeTemplateStrokesView(
+                    character: viewModel.currentCharacter,
+                    gridSize: canvasDrawingSize
+                )
+                .frame(width: canvasDrawingSize.width, height: canvasDrawingSize.height)
+                .position(x: tianZiWritingGridFrame.midX, y: tianZiWritingGridFrame.midY)
+                .allowsHitTesting(false)
+            }
+
             PencilCanvasView(
                 handle: viewModel.pencilCanvasHandle,
                 clearGeneration: viewModel.writingClearGeneration
@@ -80,6 +90,16 @@ struct WritingPanelControlsView: View {
             tianZiWritingGuide
                 .position(x: tianZiWritingGridFrame.midX, y: tianZiWritingGridFrame.midY)
 
+            if viewModel.isGoldenWord {
+                goldenWordFrame
+                    .position(x: tianZiWritingGridFrame.midX, y: tianZiWritingGridFrame.midY)
+                goldenWordBanner
+                    .position(
+                        x: tianZiWritingGridFrame.midX,
+                        y: tianZiWritingGridFrame.minY - max(14, canvasDrawingSize.height * 0.08)
+                    )
+            }
+
             submitButton
                 .position(submitButtonCenter)
                 .zIndex(10)
@@ -89,7 +109,12 @@ struct WritingPanelControlsView: View {
                 .zIndex(20)
         }
         .frame(width: screenSize.width, height: screenSize.height)
-        .onAppear { viewModel.updateCanvasSize(canvasDrawingSize) }
+        .onAppear {
+            viewModel.updateCanvasSize(canvasDrawingSize)
+            viewModel.pencilCanvasHandle.onStrokeCompleted = {
+                AudioManager.shared.playSFX(.strokeDing)
+            }
+        }
         .onChange(of: screenSize) { _ in
             viewModel.updateCanvasSize(canvasDrawingSize)
         }
@@ -107,6 +132,33 @@ struct WritingPanelControlsView: View {
     /// 居中书写区：灰色虚线外框 + 十字虚线（无白底）
     private var tianZiWritingGuide: some View {
         WritingTianZiGuideView(size: canvasDrawingSize)
+    }
+
+    private var goldenWordFrame: some View {
+        RoundedRectangle(cornerRadius: 6, style: .continuous)
+            .strokeBorder(
+                LinearGradient(
+                    colors: [.yellow, .orange, .yellow],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: max(2.5, canvasDrawingSize.width * 0.018)
+            )
+            .frame(width: canvasDrawingSize.width + 6, height: canvasDrawingSize.height + 6)
+            .allowsHitTesting(false)
+    }
+
+    private var goldenWordBanner: some View {
+        Text("双倍伤害！")
+            .font(.system(size: max(13, canvasDrawingSize.width * 0.08), weight: .bold))
+            .foregroundColor(.yellow)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(Color.black.opacity(0.55))
+            )
+            .allowsHitTesting(false)
     }
 
     private var ghostReferenceCell: some View {
@@ -145,7 +197,7 @@ struct WritingPanelControlsView: View {
         let gap = max(6, clearLinkHeight * 0.12)
         let bottomRowCenterY = grid.maxY + gap - clearLinkHeight * 0.35
 
-        let rowCount: CGFloat = 3
+        let rowCount: CGFloat = 4
         let columnHeight = rowHeight * rowCount + spacing * (rowCount - 1)
 
         return CGPoint(
@@ -156,6 +208,7 @@ struct WritingPanelControlsView: View {
 
     private var writingActionLinksColumn: some View {
         VStack(alignment: .leading, spacing: max(4, clearLinkHeight * 0.08)) {
+            easyModeButton
             writingHistoryButton
             changeCharacterButton
             clearWritingButton
@@ -181,6 +234,26 @@ struct WritingPanelControlsView: View {
         .buttonStyle(PlainButtonStyle())
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.45 : 1)
+    }
+
+    private var easyModeButton: some View {
+        Button(action: {
+            viewModel.easyMode.toggle()
+            AudioManager.shared.playSFX(.button, volume: 0.4)
+        }) {
+            Text(viewModel.easyMode ? "简易模式 ✓" : "简易模式")
+                .font(.system(size: max(13, clearLinkHeight * 0.46), weight: .medium))
+                .foregroundColor(viewModel.easyMode
+                    ? Color.orange.opacity(0.85)
+                    : Color(white: 0.42))
+                .underline(color: (viewModel.easyMode
+                    ? Color.orange : Color(white: 0.42)).opacity(0.85))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel("简易模式")
     }
 
     private var writingHistoryButton: some View {
@@ -321,5 +394,53 @@ private struct WritingTianZiGuideView: View {
         )
         .frame(width: size.width, height: size.height)
         .allowsHitTesting(false)
+    }
+}
+
+/// 简易模式：在田字格中渲染字模虚线笔画供临摹
+private struct EasyModeTemplateStrokesView: View {
+    let character: String
+    let gridSize: CGSize
+
+    private var strokeDash: [CGFloat] {
+        let segment = max(5, min(gridSize.width, gridSize.height) * 0.03)
+        return [segment, segment * 0.65]
+    }
+
+    private var lineWidth: CGFloat {
+        max(2.5, min(gridSize.width, gridSize.height) * 0.013)
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            guard size.width > 0, size.height > 0,
+                  let prepared = CharacterTemplateStore.shared.prepared(for: character) else { return }
+
+            // 与 JudgeEngine 同一套 resampledStrokes + 正方形映射
+            let strokes = prepared.resampledStrokes
+
+            var style = StrokeStyle(lineWidth: lineWidth, dash: strokeDash)
+            style.lineCap = .round
+            style.lineJoin = .round
+
+            let color = Color.white.opacity(0.45)
+
+            for stroke in strokes {
+                let canvasPoints = GeometryNormalize.mapInkNormalizedToSquareCanvas(
+                    points: stroke,
+                    in: size
+                )
+                var path = Path()
+                for (i, mapped) in canvasPoints.enumerated() {
+                    if i == 0 {
+                        path.move(to: mapped)
+                    } else {
+                        path.addLine(to: mapped)
+                    }
+                }
+                context.stroke(path, with: .color(color), style: style)
+            }
+        }
+        .frame(width: gridSize.width, height: gridSize.height)
     }
 }

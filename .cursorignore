@@ -1,0 +1,42 @@
+# Git
+.git/
+
+# Node
+node_modules/
+
+# Java
+target/
+build/
+.gradle/
+
+# Python
+.venv/
+venv/
+__pycache__/
+
+# Xcode
+Pods/
+Carthage/
+DerivedData/
+.build/
+.swiftpm/
+SourcePackages/
+
+# 用户配置
+*.xcuserstate
+xcuserdata/
+
+# 二进制
+*.app
+*.ipa
+*.dSYM
+
+# 图片视频
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.mov
+
+# 日志
+*.log

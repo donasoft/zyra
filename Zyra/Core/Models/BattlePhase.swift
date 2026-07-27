@@ -18,15 +18,3 @@ enum BattleUIState: Equatable, Hashable, CaseIterable {
     case superReady
     case superMove
 }
-
-enum HeroVisualState: Equatable {
-    case idle
-    case attacking
-    case hit
-}
-
-enum BossVisualState: Equatable {
-    case idle
-    case attacking
-    case hit
-}

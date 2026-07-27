@@ -10,6 +10,8 @@ enum JudgeCalibration {
     static let legacyPencilLeniency: CGFloat = 1.58
     /// 纯手指兜底
     static let fingerLeniency: CGFloat = 1.68
+    /// 简易模式（有虚线临摹）：略放宽，与屏幕虚线参考一致
+    static let easyModeLeniencyMultiplier: CGFloat = 1.12
 
     /// 初代 Pencil 在 15.x 上 force 偏低，阈值低于新版
     static let pencilForceThreshold: CGFloat = 0.02

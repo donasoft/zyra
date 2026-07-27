@@ -3,11 +3,8 @@ import SwiftUI
 
 enum EffectCue: Equatable {
     case bossAttackCinematicVideo
-    case superCinematicVideo
-    case greatCinematicVideo
-    case perfectCinematicVideo
-    case heroPose(HeroVisualState)
-    case bossPose(BossVisualState)
+    case superCinematicVideo(resourceName: String)
+    case fightCinematicVideo(resourceName: String, isPerfect: Bool)
     case screenShake(intensity: CGFloat)
     case damageVignette
 }
@@ -22,11 +19,11 @@ final class EffectPlayer: ObservableObject {
     @Published var showVignette = false
     @Published var shakeIntensity: CGFloat = 0
     @Published var showSuperCinematic = false
+    @Published var superVideoResource: String = ""
     @Published var showBossAttackCinematic = false
     @Published var showGreatCinematic = false
     @Published var showPerfectCinematic = false
-    @Published var heroState: HeroVisualState = .idle
-    @Published var bossState: BossVisualState = .idle
+    @Published var fightVideoResource: String = ""
     @Published var floatingCombatText: String?
     @Published var floatingCombatColor: Color = .yellow
 
@@ -34,16 +31,16 @@ final class EffectPlayer: ObservableObject {
         switch cue {
         case .bossAttackCinematicVideo:
             showBossAttackCinematic = true
-        case .superCinematicVideo:
+        case .superCinematicVideo(let resourceName):
             showSuperCinematic = true
-        case .greatCinematicVideo:
-            showGreatCinematic = true
-        case .perfectCinematicVideo:
-            showPerfectCinematic = true
-        case .heroPose(let s):
-            heroState = s
-        case .bossPose(let s):
-            bossState = s
+            superVideoResource = resourceName
+        case .fightCinematicVideo(let resourceName, let isPerfect):
+            fightVideoResource = resourceName
+            if isPerfect {
+                showPerfectCinematic = true
+            } else {
+                showGreatCinematic = true
+            }
         case .screenShake(let intensity):
             shakeIntensity = intensity
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
@@ -67,20 +64,16 @@ final class EffectPlayer: ObservableObject {
         }
     }
 
-    func resetPoses() {
-        heroState = .idle
-        bossState = .idle
-    }
-
     func resetAll() {
         vfxPlaceholder = nil
         showVignette = false
         showSuperCinematic = false
+        superVideoResource = ""
         showBossAttackCinematic = false
         showGreatCinematic = false
         showPerfectCinematic = false
+        fightVideoResource = ""
         floatingCombatText = nil
-        resetPoses()
     }
 
     func showFloatingCombat(_ text: String, color: Color) {
