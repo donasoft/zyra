@@ -81,7 +81,7 @@ fi
 echo ""
 echo "ℹ️  未安装 ios-deploy（Homebrew 镜像异常时常见）。"
 echo "   改用 Xcode ⌘R 安装并启动…"
-echo "   （首次需在 Xcode 里选好 已连接的 iPad 作为运行目标）"
+echo "   （首次需在 Xcode 里选好已连接的 iPad 作为运行目标）"
 echo ""
 
 osascript <<EOF
@@ -97,4 +97,4 @@ tell application "System Events"
 end tell
 EOF
 
-echo "🎮 已发送 ⌘R 到 Xcode。若未启动，请在 Xcode 顶部确认目标设备为 已连接的 iPad 后再 Run。"
+echo "🎮 已发送 ⌘R 到 Xcode。若未启动，请在 Xcode 顶部确认目标设备为已连接的 iPad 后再 Run。"
