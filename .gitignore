@@ -20,3 +20,6 @@ scripts/data/hanzi-writer-data/
 
 # Cursor IDE
 .cursor/
+
+# 本地中转素材（视频、序列帧、源稿）。游戏实际使用 Zyra/Resources。
+/docs/
